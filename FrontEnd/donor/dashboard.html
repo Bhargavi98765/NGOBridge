@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donor | Dashboard</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .stat-card {
+      padding: 16px;
+      border-radius: 18px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 900;
+      margin-top: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      color: rgba(2, 6, 23, 0.84);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .quick-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid rgba(2, 6, 23, 0.08);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .quick-link:hover {
+      transform: translateY(-1px);
+      transition: 0.2s ease;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .stats-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px; position:relative; overflow:hidden;">
+    <div style="position:absolute; inset:-90px;
+      background: radial-gradient(circle at 20% 20%, rgba(34,211,238,0.16), transparent 60%),
+                  radial-gradient(circle at 80% 25%, rgba(124,58,237,0.18), transparent 62%),
+                  radial-gradient(circle at 50% 95%, rgba(251,113,133,0.12), transparent 62%);
+      filter: blur(12px); opacity:0.9;"></div>
+
+    <div style="position:relative;">
+      <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+        <div>
+          <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Donor Dashboard</h1>
+          <p class="p-muted" style="margin-top:6px;">Track your giving journey and discover where to contribute next.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn-ghost" href="../public/ngos.html">Explore NGOs</a>
+          <a class="btn-cine" href="./donation-history.html">Donation History →</a>
+        </div>
+      </div>
+
+      <div class="stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;">
+        <div class="glass stat-card card-hover" data-reveal>
+          <strong>Total Donated</strong>
+          <div class="stat-value" id="kpiAmount">₹0</div>
+          <p class="p-muted" style="margin-top:4px;">Lifetime giving</p>
+        </div>
+
+        <div class="glass stat-card card-hover" data-reveal>
+          <strong>Total Donations</strong>
+          <div class="stat-value" id="kpiCount">0</div>
+          <p class="p-muted" style="margin-top:4px;">Recorded transactions</p>
+        </div>
+
+        <div class="glass stat-card card-hover" data-reveal>
+          <strong>Supported NGOs</strong>
+          <div class="stat-value" id="kpiNgos">0</div>
+          <p class="p-muted" style="margin-top:4px;">Unique organizations</p>
+        </div>
+
+        <div class="glass stat-card card-hover" data-reveal>
+          <strong>Latest Donation</strong>
+          <div class="stat-value" id="kpiLatest">—</div>
+          <p class="p-muted" style="margin-top:4px;">Most recent amount</p>
+        </div>
+      </div>
+
+      <div class="content-grid" style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:14px;">
+        <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+            <strong>Recent Donations</strong>
+            <a class="btn-ghost" href="./donation-history.html" style="padding:8px 12px;">View All</a>
+          </div>
+
+          <div id="dashboardError" class="auth-msg" style="margin-top:12px;"></div>
+          <div id="recentDonations" style="margin-top:12px;display:grid;gap:10px;"></div>
+          <div id="recentDonationsEmpty" class="p-muted" style="display:none;margin-top:12px;">
+            No donations yet. Start by exploring NGOs.
+          </div>
+        </div>
+
+        <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+          <strong>Quick Actions</strong>
+          <div style="display:grid;gap:10px;margin-top:12px;">
+            <a class="quick-link" href="../public/ngos.html">
+              <span>Browse NGOs</span>
+              <span>→</span>
+            </a>
+            <a class="quick-link" href="./donation-history.html">
+              <span>Open Donation History</span>
+              <span>→</span>
+            </a>
+            <a class="quick-link" href="../public/events.html">
+              <span>See Public Events</span>
+              <span>→</span>
+            </a>
+          </div>
+
+          <div class="glass" style="margin-top:14px;padding:12px;border-radius:16px;">
+            <strong>Tip</strong>
+            <p class="p-muted" style="margin-top:6px;">
+              Support verified NGOs to ensure your donations flow to approved organizations.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  function setError(text = "") {
+    const el = document.getElementById("dashboardError");
+    if (!el) return;
+
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function donationRow(item) {
+    const amount = Number(item.amount || 0);
+
+    const ngoName =
+      (item.ngoId && typeof item.ngoId === "object" && item.ngoId.name) ||
+      item.ngoName ||
+      "NGO";
+
+    const createdAt = item.createdAt || item.date;
+    const dateText = createdAt
+      ? new Date(createdAt).toLocaleDateString(undefined, {
+          year: "numeric",
+          month: "short",
+          day: "numeric"
+        })
+      : "—";
+
+    return `
+      <div class="glass" style="padding:12px;border-radius:16px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong>${ngoName}</strong>
+            <p class="p-muted" style="margin-top:6px;">${dateText}</p>
+          </div>
+          <div class="pill">₹${amount.toLocaleString("en-IN")}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadDashboard() {
+    try {
+      setError("");
+
+      if (!window.AuthClient?.getToken || !window.AuthClient.getToken()) {
+        setError("Please log in as a donor first.");
+        document.getElementById("recentDonations").innerHTML = "";
+        document.getElementById("recentDonationsEmpty").style.display = "block";
+        return;
+      }
+
+      const res = await window.apiFetch("/donations/mine", {
+        method: "GET"
+      });
+
+      const donations = Array.isArray(res?.data) ? res.data : [];
+
+      const totalAmount = donations.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+      const donationCount = donations.length;
+
+      const uniqueNgoKeys = new Set(
+        donations
+          .map((d) => {
+            if (d.ngoId && typeof d.ngoId === "object") {
+              return String(d.ngoId._id || d.ngoId.id || d.ngoId.name || "");
+            }
+            return String(d.ngoId || "");
+          })
+          .filter(Boolean)
+      );
+
+      const latestDonation = donationCount ? Number(donations[0].amount || 0) : 0;
+      const recent = donations.slice(0, 5);
+
+      document.getElementById("kpiAmount").textContent =
+        `₹${totalAmount.toLocaleString("en-IN")}`;
+      document.getElementById("kpiCount").textContent = donationCount;
+      document.getElementById("kpiNgos").textContent = uniqueNgoKeys.size;
+      document.getElementById("kpiLatest").textContent =
+        latestDonation > 0 ? `₹${latestDonation.toLocaleString("en-IN")}` : "—";
+
+      const recentNode = document.getElementById("recentDonations");
+      const recentEmpty = document.getElementById("recentDonationsEmpty");
+
+      if (!recent.length) {
+        recentNode.innerHTML = "";
+        recentEmpty.style.display = "block";
+      } else {
+        recentEmpty.style.display = "none";
+        recentNode.innerHTML = recent.map(donationRow).join("");
+      }
+    } catch (err) {
+      console.error("Donor dashboard load failed:", err);
+      setError(err.message || "Failed to load donor dashboard.");
+      document.getElementById("recentDonations").innerHTML = "";
+      document.getElementById("recentDonationsEmpty").style.display = "block";
+    }
+  }
+
+  loadDashboard();
+</script>
+
+</body>
+</html>

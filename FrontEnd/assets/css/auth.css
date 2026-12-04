@@ -1,0 +1,192 @@
+/* =========================================================
+   NGOBridge — Auth UI (Light + Trust + Readable)
+   Works with the new light global style.css
+   ========================================================= */
+
+.auth-wrap{
+  min-height: calc(100vh - 160px);
+  display:grid;
+  place-items:center;
+  padding: 44px 16px;
+
+  /* subtle friendly backdrop for auth pages */
+  background:
+    radial-gradient(900px 520px at 20% 20%, rgba(6,182,212,0.14), transparent 60%),
+    radial-gradient(820px 520px at 80% 30%, rgba(22,163,74,0.12), transparent 60%),
+    radial-gradient(820px 520px at 45% 92%, rgba(249,115,22,0.10), transparent 62%);
+}
+
+.auth-card{
+  width: 100%;
+  max-width: 460px;
+  padding: 22px;
+  border-radius: 22px;
+
+  /* ensure readability even if glass is used */
+  background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.72));
+  border: 1px solid rgba(2,6,23,0.10);
+  box-shadow: 0 26px 80px rgba(2,6,23,0.14);
+  backdrop-filter: blur(14px);
+}
+
+.auth-title{
+  text-align:center;
+  margin-bottom: 6px;
+  color: rgba(2,6,23,0.92);
+  font-weight: 950;
+}
+
+.auth-subtitle{
+  text-align:center;
+  color: rgba(2,6,23,0.62);
+  font-size: 0.96rem;
+  margin-bottom: 18px;
+}
+
+/* Tabs */
+.auth-tabs{
+  display:flex;
+  gap: 8px;
+  padding: 7px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.72);
+  border: 1px solid rgba(2,6,23,0.10);
+  margin-bottom: 16px;
+}
+
+.auth-tab{
+  flex: 1;
+  text-align:center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-decoration:none;
+  color: rgba(2,6,23,0.62);
+  font-weight: 900;
+  border: 1px solid transparent;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+
+.auth-tab:hover{
+  transform: translateY(-1px);
+  background: rgba(6,182,212,0.10);
+}
+
+.auth-tab.active{
+  color: rgba(2,6,23,0.92);
+  background: linear-gradient(135deg, rgba(22,163,74,0.22), rgba(6,182,212,0.18));
+  border: 1px solid rgba(2,6,23,0.10);
+}
+
+/* Form */
+.form-group{ margin-bottom: 12px; }
+
+label{
+  display:block;
+  margin-bottom: 6px;
+  color: rgba(2,6,23,0.78);
+  font-size: 0.90rem;
+  font-weight: 800;
+}
+
+.auth-card input,
+.auth-card select,
+.auth-card textarea{
+  width: 100%;
+  padding: 12px 12px;
+  border-radius: 14px;
+  outline:none;
+
+  border: 1px solid rgba(2,6,23,0.12);
+  background: rgba(255,255,255,0.92);
+  color: rgba(2,6,23,0.92);
+
+  transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.auth-card input::placeholder,
+.auth-card textarea::placeholder{
+  color: rgba(2,6,23,0.50);
+  opacity: 1;
+}
+
+.auth-card input:focus,
+.auth-card select:focus,
+.auth-card textarea:focus{
+  border-color: rgba(6,182,212,0.45);
+  box-shadow: 0 0 0 4px rgba(6,182,212,0.18);
+}
+
+/* Chrome/Edge autofill fix */
+.auth-card input:-webkit-autofill,
+.auth-card input:-webkit-autofill:hover,
+.auth-card input:-webkit-autofill:focus{
+  -webkit-text-fill-color: rgba(2,6,23,0.92) !important;
+  box-shadow: 0 0 0px 1000px rgba(255,255,255,0.92) inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Remember row / links */
+.auth-row{
+  display:flex;
+  justify-content: space-between;
+  align-items:center;
+  gap: 12px;
+  margin: 10px 0 14px;
+  color: rgba(2,6,23,0.62);
+  font-size: 0.92rem;
+}
+
+.auth-row a{
+  text-decoration:none;
+  color: rgba(6,182,212,0.95);
+  font-weight: 900;
+}
+.auth-row a:hover{
+  filter: brightness(0.92);
+  text-decoration: underline;
+}
+
+/* Checkbox alignment */
+.auth-row input[type="checkbox"]{
+  width: 14px !important;
+  height: 14px !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+  margin-right: 8px;
+}
+
+/* Messages */
+.auth-msg{
+  display:none;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  border: 1px solid rgba(2,6,23,0.10);
+  background: rgba(255,255,255,0.82);
+  color: rgba(2,6,23,0.86);
+}
+.auth-msg.show{ display:block; }
+.auth-msg.success{
+  border-color: rgba(22,163,74,0.22);
+  background: rgba(22,163,74,0.10);
+}
+.auth-msg.error{
+  border-color: rgba(249,115,22,0.25);
+  background: rgba(249,115,22,0.10);
+}
+
+/* Footer text */
+.auth-footer{
+  text-align:center;
+  margin-top: 14px;
+  color: rgba(2,6,23,0.62);
+  font-size: 0.92rem;
+}
+
+/* Small responsiveness */
+@media (max-width: 520px){
+  .auth-card{ padding: 18px; border-radius: 18px; }
+  .auth-tabs{ border-radius: 14px; }
+  .auth-tab{ padding: 9px 10px; }
+}

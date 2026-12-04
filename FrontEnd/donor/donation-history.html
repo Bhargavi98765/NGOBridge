@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donor | Donation History</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .input-cine:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Donation History</h1>
+        <p class="p-muted" style="margin-top:6px;">All your contributions, receipts, and references.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="../public/ngos.html">Donate Again</a>
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <div class="glass" data-reveal style="margin-top:16px; padding:14px; border-radius:16px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="q" class="input-cine" placeholder="Search by NGO name..." style="flex:1;" />
+        <button id="btnSearch" class="btn-cine" type="button">Search →</button>
+        <button id="btnReset" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="auth-msg" style="margin-top:14px;"></div>
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px; border-radius:16px;">
+      <strong>No donations yet</strong>
+      <p class="p-muted" style="margin-top:6px;">Donate to NGOs and your receipts will appear here.</p>
+      <a class="btn-cine" href="../public/ngos.html" style="margin-top:10px;">Donate Now →</a>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  let donationHistory = [];
+
+  function setError(text = "") {
+    const el = document.getElementById("errorBox");
+    if (!el) return;
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function receiptCode(d) {
+    const id = d._id || d.id || "DON";
+    return `RCP-${String(id).slice(-6).toUpperCase()}`;
+  }
+
+  function ngoName(d) {
+    if (d.ngoId && typeof d.ngoId === "object") {
+      return d.ngoId.name || "Unknown NGO";
+    }
+    return "Unknown NGO";
+  }
+
+  function niceDate(value) {
+    const dt = value ? new Date(value) : null;
+    if (!dt || Number.isNaN(dt.getTime())) return "Unknown date";
+    return dt.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function row(d) {
+    const amount = Number(d.amount || 0);
+    const status = d.status || "success";
+    const ngo = ngoName(d);
+    const receipt = receiptCode(d);
+    const dateText = niceDate(d.date || d.createdAt);
+
+    return `
+      <div class="glass card-hover" style="padding:16px;border-radius:18px;" data-reveal>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${ngo}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">
+              🗓️ ${dateText} • Receipt: ${receipt}
+            </p>
+            ${d.note ? `<p class="p-muted" style="margin-top:8px;">Message: ${d.note}</p>` : ""}
+          </div>
+
+          <div style="text-align:right;">
+            <div style="font-weight:900;">₹${amount.toLocaleString("en-IN")}</div>
+            <div style="margin-top:6px;">
+              <span class="status-pill">✅ ${status}</span>
+            </div>
+            ${d.anonymous ? `<div class="p-muted" style="margin-top:6px;font-size:0.85rem;">Anonymous</div>` : ""}
+          </div>
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-ghost" style="padding:8px 12px;" onclick="downloadReceipt('${receipt}', '${ngo}', ${amount}, '${dateText}')">
+            Download Receipt
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    const el = document.getElementById("list");
+    const empty = document.getElementById("empty");
+
+    if (!list.length) {
+      empty.style.display = "block";
+      el.innerHTML = "";
+      return;
+    }
+
+    empty.style.display = "none";
+    el.innerHTML = list.map(row).join("");
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  function applySearch() {
+    const q = document.getElementById("q").value.trim().toLowerCase();
+
+    if (!q) {
+      render(donationHistory);
+      return;
+    }
+
+    const filtered = donationHistory.filter((d) =>
+      ngoName(d).toLowerCase().includes(q)
+    );
+
+    render(filtered);
+  }
+
+  function downloadReceipt(receipt, ngo, amount, dateText) {
+    const content = [
+      "NGOBridge Donation Receipt",
+      "--------------------------",
+      `Receipt: ${receipt}`,
+      `NGO: ${ngo}`,
+      `Amount: INR ${amount}`,
+      `Date: ${dateText}`,
+      "",
+      "Thank you for your contribution."
+    ].join("\n");
+
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${receipt}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function loadHistory() {
+    try {
+      setError("");
+
+      if (!window.AuthClient?.getToken || !window.AuthClient.getToken()) {
+        setError("Please log in as a donor first.");
+        donationHistory = [];
+        render([]);
+        return;
+      }
+
+      const res = await window.apiFetch("/donations/mine", {
+        method: "GET"
+      });
+
+      donationHistory = Array.isArray(res?.data) ? res.data : [];
+      render(donationHistory);
+    } catch (err) {
+      console.error("Failed to load donation history:", err);
+      setError(err.message || "Failed to load donation history.");
+      donationHistory = [];
+      render([]);
+    }
+  }
+
+  document.getElementById("btnSearch").addEventListener("click", applySearch);
+  document.getElementById("btnReset").addEventListener("click", () => {
+    document.getElementById("q").value = "";
+    render(donationHistory);
+  });
+
+  loadHistory();
+</script>
+
+</body>
+</html>

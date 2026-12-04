@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO | Dashboard</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .view-link {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0284c7;
+      text-decoration: none;
+    }
+
+    .view-link:hover {
+      text-decoration: underline;
+    }
+
+    .stat-card { padding: 16px; border-radius: 18px; }
+    .stat-value { font-size: 1.75rem; font-weight: 900; margin-top: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .quick-link {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 16px;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid rgba(2, 6, 23, 0.08);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .quick-link:hover {
+      transform: translateY(-1px);
+      transition: 0.2s ease;
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid,
+      .main-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h1 class="h2-cine">NGO Dashboard</h1>
+          <p class="p-muted">Manage your events, volunteers, and organization activity.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn-ghost" href="./profile.html">Profile</a>
+          <a class="btn-cine" href="./create-event.html">Create Event →</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;">
+        <div class="glass stat-card">
+          <strong>Total Events</strong>
+          <div id="kpiEvents" class="stat-value">0</div>
+        </div>
+
+        <div class="glass stat-card">
+          <strong>Open Events</strong>
+          <div id="kpiOpen" class="stat-value">0</div>
+        </div>
+
+        <div class="glass stat-card">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <strong>Volunteer Signups</strong>
+            <a href="./volunteers.html" class="view-link">View →</a>
+          </div>
+          <div id="kpiVolunteers" class="stat-value">0</div>
+        </div>
+
+        <div class="glass stat-card">
+          <strong>Total Donations</strong>
+          <div id="kpiDonations" class="stat-value">₹0</div>
+        </div>
+      </div>
+
+      <div class="main-grid" style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:14px;">
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>Recent Events</strong>
+            <a class="btn-ghost" href="./manage-events.html">Manage</a>
+          </div>
+
+          <div id="recentEvents" style="margin-top:12px;"></div>
+          <div id="recentEventsEmpty" style="display:none;">No events created yet.</div>
+        </div>
+
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <strong>Quick Actions</strong>
+
+          <div style="margin-top:12px; display:grid; gap:10px;">
+            <a class="quick-link" href="./profile.html">Edit NGO Profile →</a>
+            <a class="quick-link" href="./create-event.html">Create Event →</a>
+            <a class="quick-link" href="./manage-events.html">Manage Events →</a>
+            <a class="quick-link" href="./volunteers.html">View Volunteers →</a>
+          </div>
+
+          <div class="glass" style="margin-top:14px;padding:12px;">
+            <strong>Verification</strong>
+            <p id="verificationText">Checking...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+function eventRow(item) {
+  return `
+    <div class="glass" style="padding:12px;margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong>${item.title || "Untitled Event"}</strong>
+          <p>${item.city || "City"}${item.date ? " • " + item.date : ""}</p>
+        </div>
+
+        <a href="./event-details.html?id=${encodeURIComponent(item._id || item.id || "")}" class="pill">
+          VIEW
+        </a>
+      </div>
+    </div>
+  `;
+}
+
+function formatINR(value) {
+  const amount = Number(value) || 0;
+  return "₹" + amount.toLocaleString("en-IN");
+}
+
+async function loadNgoDonationTotal() {
+  try {
+    const donationsRes = await window.apiFetch("/donations/ngo", { method: "GET" });
+    const donations = donationsRes?.data || [];
+
+    return donations.reduce((sum, donation) => {
+      return sum + (Number(donation?.amount) || 0);
+    }, 0);
+  } catch (err) {
+    console.warn("Failed to load NGO donations:", err);
+    return 0;
+  }
+}
+
+async function loadDashboard() {
+  try {
+    const [eventsRes, applicantsRes, meRes, totalDonations] = await Promise.all([
+      window.apiFetch("/events/mine", { method: "GET" }),
+      window.apiFetch("/applications/ngo", { method: "GET" }),
+      window.AuthClient?.fetchMe ? window.AuthClient.fetchMe() : Promise.resolve({ data: {} }),
+      loadNgoDonationTotal()
+    ]);
+
+    const events = eventsRes?.data || [];
+    const applicants = applicantsRes?.data || [];
+    const me = meRes?.data || {};
+
+    const openEvents = events.filter((e) => (e.status || "").toLowerCase() === "open").length;
+
+    document.getElementById("kpiEvents").textContent = events.length;
+    document.getElementById("kpiOpen").textContent = openEvents;
+    document.getElementById("kpiVolunteers").textContent = applicants.length;
+    document.getElementById("kpiDonations").textContent = formatINR(totalDonations);
+
+    if (!events.length) {
+      document.getElementById("recentEventsEmpty").style.display = "block";
+      document.getElementById("recentEvents").innerHTML = "";
+    } else {
+      document.getElementById("recentEventsEmpty").style.display = "none";
+      document.getElementById("recentEvents").innerHTML =
+        events.slice(0, 5).map(eventRow).join("");
+    }
+
+    const verificationStatus = (me.verificationStatus || "pending").toLowerCase();
+    const verificationText =
+      verificationStatus === "approved"
+        ? "Your NGO account is approved and live."
+        : verificationStatus === "rejected"
+        ? "Your NGO account was rejected. Please contact admin."
+        : "Your NGO verification is pending admin approval.";
+
+    document.getElementById("verificationText").textContent = verificationText;
+  } catch (err) {
+    console.error(err);
+    document.getElementById("verificationText").textContent = "Failed to load verification status.";
+    document.getElementById("recentEventsEmpty").style.display = "block";
+    document.getElementById("recentEvents").innerHTML = "";
+    document.getElementById("kpiDonations").textContent = "₹0";
+  }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

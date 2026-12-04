@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Settings</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine,
+    .select-cine,
+    .textarea-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .textarea-cine {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    @media (max-width: 980px) {
+      .settings-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Admin Settings</h1>
+        <p class="p-muted" style="margin-top:6px;">Platform configuration placeholder for future production controls.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./reports.html">Reports</a>
+      </div>
+    </div>
+
+    <div class="settings-grid" style="display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:16px;">
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Planned Configuration</strong>
+
+        <div style="margin-top:12px;display:grid;gap:10px;">
+          <input class="input-cine" value="NGOBridge" disabled />
+          <input class="input-cine" value="support@ngobridge.com" disabled />
+          <select class="select-cine" disabled>
+            <option selected>Verification Mode: Admin Approval</option>
+          </select>
+          <select class="select-cine" disabled>
+            <option selected>Maintenance Mode: Off</option>
+          </select>
+          <textarea class="textarea-cine" disabled>Production settings page is reserved for future backend-backed platform controls.</textarea>
+        </div>
+
+        <div class="auth-msg show success" style="margin-top:12px;">
+          This page is intentionally a controlled placeholder. No live settings are editable yet.
+        </div>
+      </div>
+
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Recommended Future Settings</strong>
+        <div style="display:grid;gap:10px;margin-top:12px;">
+          <div class="glass" style="padding:12px;border-radius:16px;">
+            <strong>Branding</strong>
+            <p class="p-muted" style="margin-top:6px;">Platform name, logo, footer text.</p>
+          </div>
+          <div class="glass" style="padding:12px;border-radius:16px;">
+            <strong>Verification Rules</strong>
+            <p class="p-muted" style="margin-top:6px;">Document requirements, approval policy.</p>
+          </div>
+          <div class="glass" style="padding:12px;border-radius:16px;">
+            <strong>Maintenance</strong>
+            <p class="p-muted" style="margin-top:6px;">Read-only mode, temporary downtime banner.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+<script>
+  requireRole("admin");
+</script>
+
+</body>
+</html>

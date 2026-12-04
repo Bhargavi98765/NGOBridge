@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Manage Events</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine,
+    .select-cine,
+    .textarea-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .textarea-cine {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .filters-grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Manage Events</h1>
+        <p class="p-muted" style="margin-top:6px;">Moderate platform events and enforce policies.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./reports.html">Reports</a>
+      </div>
+    </div>
+
+    <div class="glass" data-reveal style="margin-top:16px; padding:14px; border-radius:16px;">
+      <div class="filters-grid" style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px;">
+        <input id="q" class="input-cine" placeholder="Search title / NGO / city..." />
+        <select id="status" class="select-cine">
+          <option value="">All Status</option>
+          <option value="open">Open</option>
+          <option value="closed">Closed</option>
+          <option value="flagged">Flagged</option>
+        </select>
+        <select id="mode" class="select-cine">
+          <option value="">All Modes</option>
+          <option value="online">Online</option>
+          <option value="offline">Offline</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <button id="btnSearch" class="btn-cine" type="button">Search →</button>
+        <button id="btnReset" class="btn-ghost" type="button">Reset</button>
+        <span class="p-muted" id="count" style="margin-left:auto; align-self:center;">0 events</span>
+      </div>
+    </div>
+
+    <div id="errorBox" class="auth-msg" style="margin-top:14px;"></div>
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px; border-radius:16px;">
+      <strong>No events found</strong>
+      <p class="p-muted" style="margin-top:6px;">Try different filters or wait for NGO event creation.</p>
+    </div>
+  </div>
+</section>
+
+<div id="modal" style="display:none; position:fixed; inset:0; z-index:80;">
+  <div id="modalBg" style="position:absolute; inset:0; background:rgba(0,0,0,0.65); backdrop-filter: blur(8px);"></div>
+  <div style="position:relative; height:100%; display:grid; place-items:center; padding:18px;">
+    <div class="glass" style="width:min(980px, 100%); border-radius:22px; padding:18px; position:relative;">
+      <button id="modalClose" class="btn-ghost" style="position:absolute; right:14px; top:14px;">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  requireRole("admin");
+
+  let eventsCache = [];
+  const elCount = document.getElementById("count");
+
+  function setError(text = "") {
+    const el = document.getElementById("errorBox");
+    if (!el) return;
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function pill(text) {
+    return `<span class="pill">${text}</span>`;
+  }
+
+  function niceDate(value) {
+    const dt = value ? new Date(value) : null;
+    if (!dt || Number.isNaN(dt.getTime())) return "Unknown";
+    return dt.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function statusLabel(status) {
+    if (status === "closed") return "🚫 Closed";
+    if (status === "flagged") return "⚠️ Flagged";
+    return "✅ Open";
+  }
+
+  function modeLabel(mode) {
+    return mode === "online" ? "🖥️ Online" : "🏟️ Offline";
+  }
+
+  function row(e) {
+    return `
+      <div class="glass card-hover" style="padding:16px;border-radius:18px;" data-reveal>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${e.title}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">
+              ${e.ngo} • 📍 ${e.city} • 🗓️ ${niceDate(e.date)}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${pill(modeLabel(e.mode))}
+            ${pill(statusLabel(e.status))}
+            <button class="btn-cine" style="padding:8px 12px;" onclick="openEvent('${e._id}')">Review →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    const node = document.getElementById("list");
+    const empty = document.getElementById("empty");
+
+    if (!list.length) {
+      empty.style.display = "block";
+      node.innerHTML = "";
+      elCount.textContent = "0 events";
+      return;
+    }
+
+    empty.style.display = "none";
+    node.innerHTML = list.map(row).join("");
+    elCount.textContent = `${list.length} events`;
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  async function fetchEvents() {
+    try {
+      setError("");
+
+      const q = document.getElementById("q").value.trim();
+      const status = document.getElementById("status").value.trim();
+      const mode = document.getElementById("mode").value.trim();
+
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (status) params.set("status", status);
+      if (mode) params.set("mode", mode);
+
+      const queryString = params.toString();
+      const res = await window.apiRequest(`/admin/events${queryString ? `?${queryString}` : ""}`, "GET");
+
+      eventsCache = Array.isArray(res?.data) ? res.data : [];
+      render(eventsCache);
+    } catch (err) {
+      console.error("Failed to load events:", err);
+      eventsCache = [];
+      render([]);
+      setError(err.message || "Failed to load events.");
+    }
+  }
+
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  window.openEvent = (id) => {
+    const e = eventsCache.find((x) => x._id === id);
+    if (!e) return;
+
+    modalContent.innerHTML = `
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px;">
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <h2 class="h2-cine" style="font-size:1.5rem;">${e.title}</h2>
+          <p class="p-muted" style="margin-top:8px;">${e.ngo} • ${e.city}</p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+            ${pill(modeLabel(e.mode))}
+            ${pill(statusLabel(e.status))}
+          </div>
+
+          <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+            <strong>Description</strong>
+            <p class="p-muted" style="margin-top:6px;">${e.description || "No description available."}</p>
+          </div>
+
+          <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+            <strong>Location</strong>
+            <p class="p-muted" style="margin-top:6px;">${e.location || e.city || "Not available"}</p>
+          </div>
+
+          <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+            <strong>Admin Note</strong>
+            <textarea id="note" class="textarea-cine" placeholder="Write moderation notes..."></textarea>
+          </div>
+        </div>
+
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <strong>Actions</strong>
+
+          <button class="btn-cine" style="width:100%;justify-content:center;margin-top:10px;"
+                  onclick="setStatus('${e._id}','open')">
+            ✅ Set Open
+          </button>
+
+          <button class="btn-ghost" style="width:100%;justify-content:center;margin-top:10px;"
+                  onclick="setStatus('${e._id}','closed')">
+            🚫 Close Event
+          </button>
+
+          <button class="btn-ghost" style="width:100%;justify-content:center;margin-top:10px;"
+                  onclick="setStatus('${e._id}','flagged')">
+            ⚠️ Flag Event
+          </button>
+
+          <button class="btn-ghost" style="width:100%;justify-content:center;margin-top:10px;"
+                  onclick="deleteEvent('${e._id}')">
+            Delete Event
+          </button>
+
+          <div id="emsg" class="auth-msg" style="margin-top:12px;"></div>
+        </div>
+      </div>
+      <style>@media (max-width:980px){ #modalContent > div{ grid-template-columns:1fr; } }</style>
+    `;
+
+    modal.style.display = "block";
+  };
+
+  window.setStatus = async (id, status) => {
+    const note = document.getElementById("note").value.trim();
+    const msg = document.getElementById("emsg");
+
+    try {
+      const res = await window.apiRequest(`/admin/events/${id}`, "PUT", { status, note });
+
+      if (!res?.success) {
+        msg.className = "auth-msg show error";
+        msg.textContent = res?.message || "Failed to update event.";
+        return;
+      }
+
+      msg.className = "auth-msg show success";
+      msg.textContent = "Event updated successfully.";
+      await fetchEvents();
+    } catch (err) {
+      console.error("Event update failed:", err);
+      msg.className = "auth-msg show error";
+      msg.textContent = err.message || "Failed to update event.";
+    }
+  };
+
+  window.deleteEvent = async (id) => {
+    if (!confirm("Delete this event permanently?")) return;
+
+    try {
+      const res = await window.apiRequest(`/admin/events/${id}`, "DELETE");
+
+      if (!res?.success) {
+        alert(res?.message || "Failed to delete event.");
+        return;
+      }
+
+      await fetchEvents();
+      modal.style.display = "none";
+    } catch (err) {
+      console.error("Delete event failed:", err);
+      alert(err.message || "Failed to delete event.");
+    }
+  };
+
+  function closeModal() {
+    modal.style.display = "none";
+  }
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBg").addEventListener("click", closeModal);
+
+  document.getElementById("btnSearch").addEventListener("click", fetchEvents);
+  document.getElementById("btnReset").addEventListener("click", async () => {
+    document.getElementById("q").value = "";
+    document.getElementById("status").value = "";
+    document.getElementById("mode").value = "";
+    await fetchEvents();
+  });
+
+  fetchEvents();
+</script>
+
+</body>
+</html>

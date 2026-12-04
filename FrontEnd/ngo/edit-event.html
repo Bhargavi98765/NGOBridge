@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Event</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+  .form-container {
+    max-width: 720px;
+    margin: auto;
+    background: rgba(255,255,255,0.95);
+    padding: 28px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .input-cine,
+  .select-cine,
+  .textarea-cine {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.12);
+    background: #fff;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+  }
+
+  .input-cine:focus,
+  .select-cine:focus,
+  .textarea-cine:focus {
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.15);
+    outline: none;
+  }
+
+  .textarea-cine {
+    min-height: 120px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" style="padding:40px;">
+  <h2>Edit Event</h2>
+
+  <form id="eventForm" style="display:grid;gap:10px;">
+
+    <input id="title" class="input-cine" placeholder="Event title" />
+
+    <select id="cause" class="select-cine">
+      <option value="">Select cause</option>
+      <option value="education">Education</option>
+      <option value="healthcare">Healthcare</option>
+      <option value="animal_welfare">Animal Welfare</option>
+      <option value="environment">Environment</option>
+      <option value="disaster_relief">Disaster Relief</option>
+    </select>
+
+    <input id="state" class="input-cine" placeholder="State" />
+    <input id="city" class="input-cine" placeholder="City" />
+
+    <input id="date" class="input-cine" type="date" />
+    <input id="time" class="input-cine" type="time" />
+
+    <select id="mode" class="select-cine">
+      <option value="">Mode</option>
+      <option value="offline">Offline</option>
+      <option value="online">Online</option>
+    </select>
+
+    <input id="slots" class="input-cine" type="number" placeholder="Slots" />
+    <input id="tags" class="input-cine" placeholder="Tags" />
+
+    <input id="image" type="file" />
+
+    <textarea id="description" class="textarea-cine" placeholder="Description"></textarea>
+
+    <button type="button" onclick="updateEvent()" class="btn-cine">
+      Save Changes
+    </button>
+
+  </form>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+
+<script>
+  requireRole("ngo");
+
+  const id = new URLSearchParams(window.location.search).get("id");
+
+  if (!id) {
+    alert("No event ID found");
+    window.location.href = "/ngo/manage-events.html";
+  }
+
+  async function loadEvent() {
+    try {
+      const res = await apiFetch(`/events/${id}`);
+      const e = res.data;
+
+      document.getElementById("title").value = e.title || "";
+      document.getElementById("cause").value = e.cause || "";
+      document.getElementById("state").value = e.state || "";
+      document.getElementById("city").value = e.city || "";
+      document.getElementById("date").value = e.date ? e.date.split("T")[0] : "";
+      document.getElementById("time").value = e.time || "";
+      document.getElementById("mode").value = e.mode || "";
+      document.getElementById("slots").value = e.slots || "";
+      document.getElementById("tags").value = e.tags || "";
+      document.getElementById("description").value = e.description || "";
+
+    } catch (err) {
+      console.error(err);
+      alert("Error loading event");
+    }
+  }
+
+  async function updateEvent() {
+    try {
+      const data = {
+        title: document.getElementById("title").value,
+        cause: document.getElementById("cause").value,
+        state: document.getElementById("state").value,
+        city: document.getElementById("city").value,
+        date: document.getElementById("date").value,
+        time: document.getElementById("time").value,
+        mode: document.getElementById("mode").value,
+        slots: document.getElementById("slots").value,
+        tags: document.getElementById("tags").value,
+        description: document.getElementById("description").value
+      };
+
+      const res = await apiFetch(`/events/${id}`, "PUT", data);
+
+      if (res.success) {
+        alert("Updated successfully");
+        window.location.href = "/ngo/manage-events.html";
+      } else {
+        alert("Update failed");
+      }
+
+    } catch (err) {
+      console.error(err);
+      alert("Error updating");
+    }
+  }
+
+  loadEvent();
+</script>
+
+</body>
+</html>

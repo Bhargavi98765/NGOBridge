@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Profile | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .ngo-profile {
+      padding: 40px 0;
+    }
+
+    .ngo-wrapper {
+      padding: 22px;
+      border-radius: 22px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      margin-bottom: 18px;
+    }
+
+    .ngo-header {
+      padding: 22px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .ngo-badges {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .ngo-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .ngo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .ngo-grid > div {
+      padding: 18px;
+      border-radius: 18px;
+    }
+
+    .not-found {
+      padding: 22px;
+      border-radius: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .ngo-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <section class="container ngo-profile">
+    <div class="glass ngo-wrapper">
+      <a href="./ngos.html" class="btn-ghost back-link">← Back to NGOs</a>
+
+      <div id="profile"></div>
+
+      <div id="notFound" class="glass not-found" style="display:none;">
+        <strong>NGO not found</strong>
+        <p class="p-muted" id="notFoundMsg">Invalid NGO ID.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"></div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/main.js"></script>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const ngoId = params.get("id");
+
+    const profile = document.getElementById("profile");
+    const notFound = document.getElementById("notFound");
+    const notFoundMsg = document.getElementById("notFoundMsg");
+
+    function safe(value, fallback = "") {
+      return value === undefined || value === null || value === "" ? fallback : value;
+    }
+
+    function prettify(text = "") {
+      return String(text).replaceAll("_", " ");
+    }
+
+    function showNotFound(message = "Invalid NGO ID.") {
+      profile.innerHTML = "";
+      notFound.style.display = "block";
+      notFoundMsg.textContent = message;
+    }
+
+    function renderNGO(ngo) {
+      const ngoDocId = ngo._id || ngo.id || "";
+      const causeText = prettify(safe(ngo.cause, "General"));
+      const verifiedText = ngo.verified
+        ? "Verified"
+        : safe(ngo.verificationStatus, "Pending");
+
+      profile.innerHTML = `
+        <div class="ngo-header glass">
+          <h1 class="h2-cine">${safe(ngo.name, "NGO")}</h1>
+          <p class="p-muted">${safe(ngo.about, "No description available.")}</p>
+
+          <div class="ngo-badges">
+            <span class="btn-ghost">🎯 ${causeText}</span>
+            <span class="btn-ghost">📍 ${safe(ngo.city, "City")}, ${prettify(safe(ngo.state, "State"))}</span>
+            <span class="btn-ghost">⭐ ${safe(ngo.rating, 4.5)}</span>
+            <span class="btn-ghost">✅ ${verifiedText}</span>
+          </div>
+
+          <div class="ngo-actions">
+            <button class="btn-cine" onclick="goDonate('${ngoDocId}')">Donate →</button>
+            <button class="btn-ghost" onclick="goVolunteer('${ngoDocId}')">Volunteer</button>
+          </div>
+        </div>
+
+        <div class="ngo-grid">
+          <div class="glass">
+            <strong>About</strong>
+            <p class="p-muted" style="margin-top:8px;">${safe(ngo.about, "No description available.")}</p>
+          </div>
+
+          <div class="glass">
+            <strong>Impact</strong>
+            <p class="p-muted" style="margin-top:8px;">${safe(ngo.events, 0)} active events</p>
+          </div>
+
+          <div class="glass">
+            <strong>Contact</strong>
+            <p class="p-muted" style="margin-top:8px;">${safe(ngo.contact, "Not available")}</p>
+          </div>
+
+          <div class="glass">
+            <strong>Address</strong>
+            <p class="p-muted" style="margin-top:8px;">${safe(ngo.address, "Not available")}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadNGO() {
+      try {
+        if (!ngoId) {
+          showNotFound("Missing NGO ID in URL.");
+          return;
+        }
+
+        const result = await window.apiFetch(`/ngos/${ngoId}`);
+        const ngo = result?.data;
+
+        if (!ngo) {
+          showNotFound("NGO data not found.");
+          return;
+        }
+
+        notFound.style.display = "none";
+        renderNGO(ngo);
+      } catch (error) {
+        console.error("Error loading NGO:", error);
+        showNotFound(error.message || "Failed to load NGO profile.");
+      }
+    }
+
+    function goDonate(id) {
+      window.location.href = `./donate.html?ngoId=${id}`;
+    }
+
+    function goVolunteer(id) {
+      window.location.href = `../public/events.html?ngoId=${id}`;
+    }
+
+    loadNGO();
+  </script>
+</body>
+</html>

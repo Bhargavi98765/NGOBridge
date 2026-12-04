@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO | Manage Events</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine,
+    .select-cine,
+    .textarea-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .textarea-cine {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine">Manage Events</h1>
+        <p class="p-muted">Edit events, view status, and control listings.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-cine" href="./create-event.html">Create Event →</a>
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <div class="glass" style="margin-top:16px; padding:14px; border-radius:16px;">
+      <div style="display:flex; gap:10px;">
+        <input id="q" class="input-cine" placeholder="Search your events..." />
+        <button id="btnSearch" class="btn-cine">Search →</button>
+        <button id="btnReset" class="btn-ghost">Reset</button>
+      </div>
+    </div>
+
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px;">
+      <strong>No events yet</strong>
+      <p class="p-muted">Create your first event.</p>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  const listEl = document.getElementById("list");
+  const emptyEl = document.getElementById("empty");
+  const searchInput = document.getElementById("q");
+
+  let ALL_EVENTS = [];
+
+  function render(events) {
+    if (!events.length) {
+      listEl.innerHTML = "";
+      emptyEl.style.display = "block";
+      return;
+    }
+
+    emptyEl.style.display = "none";
+
+    listEl.innerHTML = events.map((e) => `
+      <div class="glass" style="padding:16px; border-radius:16px;">
+        <strong>${e.title || "Untitled Event"}</strong>
+        <p class="p-muted">${e.city || "City"}, ${e.state || "State"}</p>
+
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="pill">${e.cause || "general"}</span>
+          <span class="pill">${e.status || "open"}</span>
+          <span class="pill">${e.date || "-"}</span>
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="editEvent('${e._id}')" class="btn-cine">Edit</button>
+          <button onclick="deleteEvent('${e._id}')" class="btn-ghost">Delete</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadEvents() {
+    try {
+      const res = await window.apiFetch("/events/mine", {
+        method: "GET"
+      });
+
+      ALL_EVENTS = res.data || [];
+      render(ALL_EVENTS);
+    } catch (err) {
+      console.error(err);
+      listEl.innerHTML = `<p class="auth-msg show error">${err.message || "Failed to load events"}</p>`;
+      emptyEl.style.display = "none";
+    }
+  }
+
+  window.deleteEvent = async (id) => {
+    if (!confirm("Delete this event?")) return;
+
+    try {
+      await window.apiFetch(`/events/${id}`, {
+        method: "DELETE"
+      });
+
+      ALL_EVENTS = ALL_EVENTS.filter((e) => e._id !== id);
+      render(ALL_EVENTS);
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "Failed to delete event");
+    }
+  };
+
+  window.editEvent = (id) => {
+    window.location.href = `./edit-event.html?id=${encodeURIComponent(id)}`;
+  };
+
+  document.getElementById("btnSearch").addEventListener("click", () => {
+    const q = (searchInput.value || "").toLowerCase().trim();
+
+    if (!q) {
+      render(ALL_EVENTS);
+      return;
+    }
+
+    const filtered = ALL_EVENTS.filter((e) =>
+      (e.title || "").toLowerCase().includes(q) ||
+      (e.city || "").toLowerCase().includes(q) ||
+      (e.state || "").toLowerCase().includes(q) ||
+      (e.cause || "").toLowerCase().includes(q)
+    );
+
+    render(filtered);
+  });
+
+  document.getElementById("btnReset").addEventListener("click", () => {
+    searchInput.value = "";
+    render(ALL_EVENTS);
+  });
+
+  loadEvents();
+</script>
+
+</body>
+</html>

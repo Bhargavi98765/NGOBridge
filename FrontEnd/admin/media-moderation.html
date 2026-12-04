@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Media Moderation</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Media Moderation</h1>
+        <p class="p-muted" style="margin-top:6px;">Reserved for future event/photo/video review workflows.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./manage-events.html">Manage Events</a>
+      </div>
+    </div>
+
+    <div class="glass" data-reveal style="margin-top:16px;padding:16px;border-radius:18px;">
+      <strong>No media moderation queue configured yet</strong>
+      <p class="p-muted" style="margin-top:8px;">
+        This page is a controlled placeholder because the current backend does not yet include a separate media approval workflow.
+      </p>
+
+      <div style="display:grid;gap:10px;margin-top:12px;">
+        <div class="glass" style="padding:12px;border-radius:16px;">
+          <strong>Current State</strong>
+          <p class="p-muted" style="margin-top:6px;">Events may have images, but there is no dedicated review queue or approval model for media items yet.</p>
+        </div>
+
+        <div class="glass" style="padding:12px;border-radius:16px;">
+          <strong>Future Scope</strong>
+          <p class="p-muted" style="margin-top:6px;">Image/video review, approve/reject, flagged uploads, content policy tags, and audit logs.</p>
+        </div>
+      </div>
+
+      <div class="auth-msg show success" style="margin-top:12px;">
+        Placeholder page is active and access-controlled.
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+<script>
+  requireRole("admin");
+</script>
+
+</body>
+</html>

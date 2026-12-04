@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .register-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .register-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: white;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:40px 0;">
+  <div class="glass" style="padding:24px; max-width:900px; margin:auto;">
+    <div class="register-grid">
+
+      <div>
+        <a href="./events.html" class="btn-ghost" style="margin-bottom:12px; display:inline-block;">
+          ← Back to Events
+        </a>
+
+        <img id="eventImg" style="width:100%;height:200px;object-fit:cover;border-radius:16px;margin-bottom:12px;" />
+
+        <h1 class="h2-cine" id="eventTitle">Loading event...</h1>
+        <p class="p-muted" id="eventNgo"></p>
+
+        <p class="p-muted" id="eventDesc" style="margin-top:8px;">
+          Join us in making a real difference in your community through this impactful volunteer drive.
+        </p>
+
+        <div id="eventDetails" style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="glass" style="padding:18px; border-radius:18px;">
+        <div style="margin-bottom:10px;">
+          <h3 style="margin:0;">Volunteer Registration</h3>
+          <p class="p-muted" style="margin-top:2px; font-size:0.9rem;">
+            Become a part of this event and make a real difference.
+          </p>
+        </div>
+
+        <form id="regForm" style="display:grid; gap:10px;">
+          <div>
+            <div class="p-muted" style="font-size:0.8rem; margin-bottom:4px;">
+              BASIC INFORMATION
+            </div>
+
+            <div style="display:grid; gap:8px;">
+              <input id="fullName" class="field" required placeholder="Full Name" />
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <input id="email" class="field" required type="email" placeholder="Email Address" />
+                <input id="phone" class="field" required type="tel" placeholder="Phone Number" />
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <input id="age" class="field" required type="number" placeholder="Age" min="10" max="80" />
+                <select id="gender" class="field" required>
+                  <option value="">Gender</option>
+                  <option>Male</option>
+                  <option>Female</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+
+              <input id="city" class="field" required placeholder="City / Location" />
+            </div>
+          </div>
+
+          <div>
+            <div class="p-muted" style="font-size:0.8rem; margin-bottom:4px;">
+              AVAILABILITY
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="chip"><input type="checkbox" name="availability" value="Morning"> Morning</label>
+              <label class="chip"><input type="checkbox" name="availability" value="Afternoon"> Afternoon</label>
+              <label class="chip"><input type="checkbox" name="availability" value="Evening"> Evening</label>
+              <label class="chip"><input type="checkbox" name="availability" value="Full Day"> Full Day</label>
+            </div>
+          </div>
+
+          <div>
+            <div class="p-muted" style="font-size:0.8rem; margin-bottom:4px;">
+              SKILLS
+            </div>
+
+            <select id="skill" class="field">
+              <option value="">Select skill</option>
+              <option>Teaching</option>
+              <option>Medical Support</option>
+              <option>Event Management</option>
+              <option>Fundraising</option>
+              <option>Social Media</option>
+              <option>General Volunteer</option>
+            </select>
+
+            <textarea id="experience" class="field" rows="2" placeholder="Volunteering experience (optional)"></textarea>
+          </div>
+
+          <input id="emergencyContact" class="field" type="tel" placeholder="Emergency Contact Number" />
+          <textarea id="motivation" class="field" rows="2" required placeholder="Why do you want to join?"></textarea>
+
+          <label style="display:flex; gap:8px; align-items:flex-start;">
+            <input id="consent" type="checkbox" required style="margin-top:3px;">
+            <span class="p-muted" style="font-size:0.85rem;">
+              I agree to event guidelines.
+            </span>
+          </label>
+
+          <button class="btn-cine" type="submit" style="width:100%; justify-content:center; padding:12px;">
+            Confirm Registration →
+          </button>
+        </form>
+
+        <div id="msg" class="auth-msg" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const eventId = params.get("id");
+  let currentEvent = null;
+
+  function setMsg(type = "", text = "") {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+
+  function chip(text) {
+    return `<span class="chip">${text}</span>`;
+  }
+
+  function getSmartImage(e) {
+    const title = (e.title || "").toLowerCase();
+    const cause = (e.cause || "").toLowerCase();
+
+    if (title.includes("beach")) return "../assets/images/events/beach cleanup.jpg";
+    if (title.includes("tree")) return "../assets/images/events/tree plantation.jpg";
+    if (title.includes("blood")) return "../assets/images/events/blood donation.jpg";
+    if (title.includes("animal")) return "../assets/images/events/animal rescue.jpg";
+    if (title.includes("clean")) return "../assets/images/events/general cleaning drive.jpg";
+
+    if (cause === "environment") return "../assets/images/events/environment (generic).jpg";
+    if (cause === "education") return "../assets/images/events/education.jpg";
+    if (cause === "healthcare") return "../assets/images/events/healthcare.jpg";
+    if (cause === "animal_welfare") return "../assets/images/events/animal welfare.jpg";
+
+    return "../assets/images/events/default fallback.jpg";
+  }
+
+  function imageForEvent(e) {
+    if (e.imageUrl && e.imageUrl.trim()) {
+      if (e.imageUrl.startsWith("/")) return e.imageUrl;
+      return e.imageUrl;
+    }
+    return getSmartImage(e);
+  }
+
+  function renderEvent(event) {
+    document.getElementById("eventTitle").textContent = event.title || "Untitled Event";
+    document.getElementById("eventNgo").textContent = "Hosted by " + (event.ngoName || "NGO");
+    document.getElementById("eventDesc").textContent =
+      event.description || "Join us in making a real difference in your community through this impactful volunteer drive.";
+
+    const img = document.getElementById("eventImg");
+    img.src = imageForEvent(event);
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = "../assets/images/events/default fallback.jpg";
+    };
+
+    const details = [];
+    if (event.cause) details.push(chip("🎯 " + String(event.cause).replaceAll("_", " ")));
+    if (event.city || event.state) details.push(chip("📍 " + [event.city, event.state].filter(Boolean).join(", ")));
+    if (event.date) details.push(chip("🗓️ " + event.date));
+    details.push(chip("👥 " + (event.slots ?? 0) + " slots"));
+
+    document.getElementById("eventDetails").innerHTML = details.join("");
+  }
+
+  function prefillUser() {
+    try {
+      const user = window.AuthClient?.getUser ? window.AuthClient.getUser() : {};
+      if (user?.name) document.getElementById("fullName").value = user.name;
+    } catch (e) {}
+  }
+
+  async function loadEvent() {
+    try {
+      if (!eventId) throw new Error("Missing event id.");
+
+      const res = await window.apiFetch(`/events/${encodeURIComponent(eventId)}`, {
+        method: "GET"
+      });
+
+      if (!res?.success || !res?.data) {
+        throw new Error(res?.message || "Failed to load event.");
+      }
+
+      currentEvent = res.data;
+      renderEvent(currentEvent);
+      prefillUser();
+    } catch (err) {
+      console.error("Failed to load event:", err);
+      document.getElementById("eventTitle").textContent = "Event not found";
+      document.getElementById("eventNgo").textContent = "";
+      document.getElementById("eventDesc").textContent = err.message || "Failed to load event details.";
+      document.getElementById("eventDetails").innerHTML = "";
+      setMsg("error", err.message || "Failed to load event.");
+    }
+  }
+
+  document.getElementById("regForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setMsg();
+
+    if (!window.AuthClient?.getToken || !window.AuthClient.getToken()) {
+      setMsg("error", "Please log in as a volunteer first.");
+      return;
+    }
+
+    if (!currentEvent?._id) {
+      setMsg("error", "Event is not loaded properly.");
+      return;
+    }
+
+    const motivation = document.getElementById("motivation").value.trim();
+    const availability = Array.from(document.querySelectorAll('input[name="availability"]:checked'))
+      .map(x => x.value)
+      .join(", ");
+    const skill = document.getElementById("skill").value.trim();
+    const experience = document.getElementById("experience").value.trim();
+    const noteParts = [
+      motivation ? `Motivation: ${motivation}` : "",
+      availability ? `Availability: ${availability}` : "",
+      skill ? `Skill: ${skill}` : "",
+      experience ? `Experience: ${experience}` : ""
+    ].filter(Boolean);
+
+    try {
+      const res = await window.apiFetch("/applications", {
+        method: "POST",
+        body: {
+          eventId: currentEvent._id,
+          note: noteParts.join(" | ")
+        }
+      });
+
+      if (!res?.success) {
+        throw new Error(res?.message || "Registration failed.");
+      }
+
+      setMsg("success", "✅ Registration successful!");
+      e.target.reset();
+      prefillUser();
+    } catch (err) {
+      console.error("Registration failed:", err);
+      setMsg("error", err.message || "Registration failed.");
+    }
+  });
+
+  loadEvent();
+</script>
+
+</body>
+</html>

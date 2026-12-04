@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO | Profile</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine,
+    .select-cine,
+    .textarea-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .input-cine:focus,
+    .select-cine:focus,
+    .textarea-cine:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .textarea-cine {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.75);
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .img-preview {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 16px;
+      border: 1px solid rgba(2, 6, 23, 0.08);
+      background: rgba(255,255,255,0.8);
+    }
+
+    @media (max-width: 980px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">NGO Profile</h1>
+        <p class="p-muted" style="margin-top:6px;">Edit your public organization profile and image.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./manage-events.html">Events</a>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Organization Details</strong>
+
+        <form id="ngoProfileForm" style="margin-top:12px;display:grid;gap:10px;">
+          <img id="imagePreview" class="img-preview" src="../assets/images/ngos/ngo1.jpg" alt="NGO image preview" />
+
+          <input id="image" type="file" accept="image/*" class="input-cine" />
+
+          <input id="ngoName" class="input-cine" placeholder="NGO name" />
+          <input id="representativeName" class="input-cine" placeholder="Representative name" />
+          <input id="phone" class="input-cine" placeholder="Contact number" />
+          <input id="email" class="input-cine" type="email" placeholder="Email" disabled />
+          <input id="city" class="input-cine" placeholder="City" />
+          <input id="state" class="input-cine" placeholder="State" />
+          <input id="address" class="input-cine" placeholder="Address" />
+          <input id="registrationNumber" class="input-cine" placeholder="Registration Number (optional)" />
+          <input id="documentsLink" class="input-cine" placeholder="Documents link (Drive URL) (optional)" />
+          <input id="causes" class="input-cine" placeholder="Causes (comma separated: education, environment...)" />
+
+          <textarea id="about" class="textarea-cine" placeholder="Short about your NGO..."></textarea>
+
+          <button class="btn-cine" type="submit" style="width:100%;justify-content:center;">
+            Save Profile →
+          </button>
+
+          <div id="msg" class="auth-msg"></div>
+        </form>
+      </div>
+
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Verification Status</strong>
+
+        <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+          <strong>Status</strong>
+          <p style="margin-top:8px;">
+            <span class="status-pill" id="status">Pending</span>
+          </p>
+        </div>
+
+        <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+          <strong>How to get verified fast</strong>
+          <p class="p-muted" style="margin-top:6px;">
+            Upload a real image, complete address, documents link, and accurate registration number.
+          </p>
+        </div>
+
+        <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+          <strong>Public NGO record</strong>
+          <p class="p-muted" style="margin-top:6px;" id="ngoRecordInfo">
+            Your public NGOs page card updates from this form.
+          </p>
+        </div>
+
+        <div style="display:grid;gap:10px;margin-top:12px;">
+          <a class="btn-ghost" href="../public/ngos.html" style="justify-content:center;">Open Public NGO List</a>
+          <a class="btn-cine" href="./dashboard.html" style="justify-content:center;">Back to Dashboard →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  let currentNgo = null;
+
+  function show(type, text) {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = "auth-msg";
+    el.textContent = "";
+  }
+
+  function csvFromArray(arr) {
+    return Array.isArray(arr) ? arr.join(", ") : "";
+  }
+
+  function setPreview(src) {
+    const preview = document.getElementById("imagePreview");
+    preview.src = src || "../assets/images/ngos/ngo1.jpg";
+    preview.onerror = function () {
+      this.onerror = null;
+      this.src = "../assets/images/ngos/ngo1.jpg";
+    };
+  }
+
+  function fillForm(data) {
+    document.getElementById("ngoName").value = data.ngoName || data.name || "";
+    document.getElementById("representativeName").value = data.representativeName || "";
+    document.getElementById("phone").value = data.phone || data.contact || "";
+    document.getElementById("email").value = data.email || "";
+    document.getElementById("city").value = data.city || "";
+    document.getElementById("state").value = data.state || "";
+    document.getElementById("address").value = data.address || "";
+    document.getElementById("registrationNumber").value = data.registrationNumber || "";
+    document.getElementById("documentsLink").value = data.documentsLink || "";
+    document.getElementById("causes").value = csvFromArray(data.causes || data.tags);
+    document.getElementById("about").value = data.about || "";
+    document.getElementById("status").textContent = data.verificationStatus || "pending";
+    setPreview(data.profileImageUrl || data.imageUrl || "");
+  }
+
+  async function loadProfile() {
+    try {
+      clearMsg();
+
+      const res = await window.apiFetch("/ngos/me", {
+        method: "GET"
+      });
+
+      if (!res?.success || !res?.data) {
+        throw new Error(res?.message || "Failed to load NGO profile.");
+      }
+
+      currentNgo = res.data;
+      fillForm(currentNgo);
+
+      document.getElementById("ngoRecordInfo").textContent =
+        currentNgo.slug
+          ? `Public profile slug: ${currentNgo.slug}`
+          : "Your public NGOs page card updates from this form.";
+    } catch (err) {
+      console.error("Failed to load NGO profile:", err);
+      show("error", err.message || "Failed to load NGO profile.");
+    }
+  }
+
+  document.getElementById("image").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+  });
+
+  document.getElementById("ngoProfileForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearMsg();
+
+    const ngoName = document.getElementById("ngoName").value.trim();
+    const representativeName = document.getElementById("representativeName").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const city = document.getElementById("city").value.trim();
+    const state = document.getElementById("state").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const registrationNumber = document.getElementById("registrationNumber").value.trim();
+    const documentsLink = document.getElementById("documentsLink").value.trim();
+    const causes = document.getElementById("causes").value.trim();
+    const about = document.getElementById("about").value.trim();
+    const imageFile = document.getElementById("image").files?.[0] || null;
+
+    if (!ngoName || !representativeName || !phone || !city || !state || !address) {
+      show("error", "Please fill NGO name, representative name, phone, city, state, and address.");
+      return;
+    }
+
+    try {
+      const formData = new FormData();
+      formData.append("ngoName", ngoName);
+      formData.append("representativeName", representativeName);
+      formData.append("phone", phone);
+      formData.append("city", city);
+      formData.append("state", state);
+      formData.append("address", address);
+      formData.append("registrationNumber", registrationNumber);
+      formData.append("documentsLink", documentsLink);
+      formData.append("causes", causes);
+      formData.append("about", about);
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      const res = await window.apiFetch("/ngos/me", {
+        method: "PUT",
+        body: formData
+      });
+
+      if (!res?.success || !res?.data) {
+        throw new Error(res?.message || "Failed to save profile.");
+      }
+
+      currentNgo = res.data;
+      fillForm(currentNgo);
+      show("success", "NGO profile updated successfully.");
+    } catch (err) {
+      console.error("Failed to save NGO profile:", err);
+      show("error", err.message || "Failed to save profile.");
+    }
+  });
+
+  loadProfile();
+</script>
+
+</body>
+</html>

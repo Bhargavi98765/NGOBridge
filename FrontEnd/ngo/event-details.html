@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Details</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:40px 0;">
+  <div class="glass" style="padding:20px;">
+
+    <h2 id="title">Loading...</h2>
+    <p id="date"></p>
+    <p id="city"></p>
+    <p id="slots"></p>
+    <p id="status"></p>
+
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+function getEventId() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("id");
+}
+
+async function loadEvent() {
+  const id = getEventId();
+
+  if (!id) {
+    alert("No event ID");
+    return;
+  }
+
+  try {
+    const res = await apiFetch(`/events/${id}`);
+    const e = res.data;
+
+    document.getElementById("title").textContent = e.title;
+    document.getElementById("date").textContent = "Date: " + e.date;
+    document.getElementById("city").textContent = "City: " + e.city;
+    document.getElementById("slots").textContent = "Slots: " + e.slots;
+    document.getElementById("status").textContent = "Status: " + e.status;
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to load event");
+  }
+}
+
+loadEvent();
+</script>
+
+</body>
+</html>

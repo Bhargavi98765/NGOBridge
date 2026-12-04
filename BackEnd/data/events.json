@@ -1,0 +1,103 @@
+[
+  {
+    "id": "ev_static_01",
+    "ngoUserId": "ngo_static_01",
+    "title": "AI Literacy Bootcamp for Govt Schools",
+    "description": "Hands-on AI basics, ethical AI, and practical classroom activities for teachers & students.",
+    "date": "2026-02-10",
+    "time": "10:30",
+    "city": "Pune",
+    "state": "maharashtra",
+    "cause": "education",
+    "mode": "offline",
+    "slots": 60,
+    "tags": [
+      "ai",
+      "education",
+      "bootcamp"
+    ],
+    "status": "open",
+    "createdAt": "2025-12-20T10:00:00.000Z",
+    "updatedAt": "2025-12-20T10:00:00.000Z"
+  },
+  {
+    "id": "ev_static_02",
+    "ngoUserId": "ngo_static_02",
+    "title": "Community Health Camp + IoT Vitals Demo",
+    "description": "Free basic screening + awareness session. Live demo of IoT vitals tracking for community health.",
+    "date": "2026-02-22",
+    "time": "09:00",
+    "city": "Mumbai",
+    "state": "maharashtra",
+    "cause": "healthcare",
+    "mode": "offline",
+    "slots": 40,
+    "tags": [
+      "health",
+      "iot",
+      "camp"
+    ],
+    "status": "open",
+    "createdAt": "2025-12-20T10:00:00.000Z",
+    "updatedAt": "2025-12-20T10:00:00.000Z"
+  },
+  {
+    "id": "ev_static_03",
+    "ngoUserId": "ngo_static_03",
+    "title": "Smart Waste Segregation Drive",
+    "description": "Neighborhood awareness + collection drive. Learn segregation rules and sustainability habits.",
+    "date": "2026-03-08",
+    "time": "07:30",
+    "city": "Chennai",
+    "state": "tamil_nadu",
+    "cause": "environment",
+    "mode": "offline",
+    "slots": 80,
+    "tags": [
+      "environment",
+      "cleanup",
+      "sustainability"
+    ],
+    "status": "open",
+    "createdAt": "2025-12-20T10:00:00.000Z",
+    "updatedAt": "2025-12-20T10:00:00.000Z"
+  },
+  {
+    "id": "ev_static_04",
+    "ngoUserId": "ngo_static_04",
+    "title": "Disaster Relief Preparedness Workshop",
+    "description": "Preparedness drills, first-response basics, and community coordination for emergencies.",
+    "date": "2026-03-20",
+    "time": "11:00",
+    "city": "New Delhi",
+    "state": "delhi",
+    "cause": "disaster_relief",
+    "mode": "offline",
+    "slots": 50,
+    "tags": [
+      "preparedness",
+      "training",
+      "community"
+    ],
+    "status": "open",
+    "createdAt": "2025-12-20T10:00:00.000Z",
+    "updatedAt": "2025-12-20T10:00:00.000Z"
+  },
+  {
+    "id": "ev_010516cdac18e345",
+    "ngoUserId": "u_d83e1cea2e2d43e2",
+    "title": "Beach cleaning",
+    "description": "",
+    "date": "2026-08-06",
+    "time": "16:59",
+    "city": "mumbai",
+    "state": "maharasthra",
+    "cause": "environment",
+    "mode": "offline",
+    "slots": 109,
+    "tags": [],
+    "status": "open",
+    "createdAt": "2026-02-09T05:15:53.298Z",
+    "updatedAt": "2026-02-11T03:01:52.346Z"
+  }
+]

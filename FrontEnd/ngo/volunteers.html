@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO | Volunteers</title>
+
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <h1>Volunteers</h1>
+        <p>See who registered for your events.</p>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a class="btn-ghost" href="./manage-events.html">Manage Events</a>
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;">
+      <div class="glass" style="flex:1; min-width:180px; padding:14px; text-align:center;">
+        <h3 id="totalCount">0</h3>
+        <p>Total Volunteers</p>
+      </div>
+      <div class="glass" style="flex:1; min-width:180px; padding:14px; text-align:center;">
+        <h3 id="approvedCount">0</h3>
+        <p>Approved</p>
+      </div>
+      <div class="glass" style="flex:1; min-width:180px; padding:14px; text-align:center;">
+        <h3 id="pendingCount">0</h3>
+        <p>Pending</p>
+      </div>
+      <div class="glass" style="flex:1; min-width:180px; padding:14px; text-align:center;">
+        <h3 id="rejectedCount">0</h3>
+        <p>Rejected</p>
+      </div>
+    </div>
+
+    <div id="message" style="margin-top:16px;"></div>
+    <div id="list" style="margin-top:16px;"></div>
+
+    <div id="empty" style="display:none;margin-top:16px;">
+      No volunteers yet
+    </div>
+
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth-client.js"></script>
+<script src="/assets/js/main.js"></script>
+
+<script>
+const listEl = document.getElementById("list");
+const emptyEl = document.getElementById("empty");
+const messageEl = document.getElementById("message");
+
+function showMessage(text, type = "info") {
+  if (!text) {
+    messageEl.innerHTML = "";
+    return;
+  }
+  messageEl.innerHTML = `<div class="auth-msg show ${type}">${text}</div>`;
+}
+
+async function fetchVolunteers() {
+  const res = await window.apiFetch("/applications/ngo", {
+    method: "GET"
+  });
+  return res.data || [];
+}
+
+function row(v) {
+  const name = v.volunteer?.name || "User";
+  const email = v.volunteer?.email || "No email";
+  const event = v.event?.title || "Event";
+  const date = v.event?.date || "-";
+  const status = (v.status || "pending").toLowerCase();
+
+  return `
+    <div class="glass" style="padding:14px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div>
+          <strong>${name}</strong><br/>
+          <small>${email}</small><br/>
+          <small>Event: ${event}</small><br/>
+          <small>Date: ${date}</small>
+        </div>
+
+        <div style="text-align:right;">
+          <div style="margin-bottom:10px;"><strong>Status:</strong> ${status}</div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+            ${status !== "approved" ? `
+              <button class="btn-cine" onclick="updateApplicationStatus('${v._id}', 'approved')">
+                Approve
+              </button>
+            ` : ""}
+
+            ${status !== "rejected" ? `
+              <button class="btn-ghost" onclick="updateApplicationStatus('${v._id}', 'rejected')">
+                Reject
+              </button>
+            ` : ""}
+
+            ${status !== "pending" ? `
+              <button class="btn-ghost" onclick="updateApplicationStatus('${v._id}', 'pending')">
+                Set Pending
+              </button>
+            ` : ""}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function render(list) {
+  if (!list.length) {
+    emptyEl.style.display = "block";
+    listEl.innerHTML = "";
+    return;
+  }
+
+  emptyEl.style.display = "none";
+  listEl.innerHTML = list.map(row).join("");
+}
+
+function updateStats(list) {
+  document.getElementById("totalCount").textContent = list.length;
+  document.getElementById("approvedCount").textContent =
+    list.filter(v => (v.status || "").toLowerCase() === "approved").length;
+  document.getElementById("pendingCount").textContent =
+    list.filter(v => (v.status || "").toLowerCase() === "pending").length;
+  document.getElementById("rejectedCount").textContent =
+    list.filter(v => (v.status || "").toLowerCase() === "rejected").length;
+}
+
+async function updateApplicationStatus(id, status) {
+  try {
+    showMessage("");
+
+    await window.apiFetch(`/applications/${id}/status`, {
+      method: "PUT",
+      body: { status }
+    });
+
+    showMessage(`Application ${status} successfully.`, "success");
+    await load();
+  } catch (err) {
+    console.error(err);
+    showMessage(err.message || "Failed to update application status", "error");
+  }
+}
+
+async function load() {
+  try {
+    showMessage("Loading volunteers...");
+    const data = await fetchVolunteers();
+    render(data);
+    updateStats(data);
+    showMessage("");
+  } catch (err) {
+    console.error(err);
+    render([]);
+    updateStats([]);
+    showMessage(err.message || "Failed to load volunteers", "error");
+  }
+}
+
+load();
+</script>
+
+</body>
+</html>

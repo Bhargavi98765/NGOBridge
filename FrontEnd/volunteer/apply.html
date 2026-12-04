@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Apply | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine, .textarea-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(2,6,23,0.14);
+      background: #fff;
+      margin-top: 6px;
+    }
+
+    .textarea-cine {
+      min-height: 120px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:30px 0;">
+  <div class="glass" style="padding:20px; max-width:700px; margin:auto;">
+
+    <h2 class="h2-cine">Apply for Event</h2>
+    <p class="p-muted">Fill details to apply for this event.</p>
+
+    <form id="applyForm" style="margin-top:16px; display:grid; gap:12px;">
+
+      <div>
+        <label>Full Name</label>
+        <input id="name" class="input-cine" placeholder="Enter your name" required />
+      </div>
+
+      <div>
+        <label>Phone</label>
+        <input id="phone" class="input-cine" placeholder="Enter phone number" required />
+      </div>
+
+      <div>
+        <label>Skills</label>
+        <input id="skills" class="input-cine" placeholder="e.g. First aid, Teaching" />
+      </div>
+
+      <div>
+        <label>Why do you want to join?</label>
+        <textarea id="reason" class="textarea-cine" placeholder="Explain your motivation..." required></textarea>
+      </div>
+
+      <div>
+        <label>Availability</label>
+        <input id="availability" class="input-cine" placeholder="e.g. Weekends / Full day" />
+      </div>
+
+      <button class="btn-cine" type="submit">Submit Application →</button>
+
+      <div id="msg" class="auth-msg"></div>
+
+    </form>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  requireRole("volunteer");
+
+  // 🔥 GET EVENT ID FROM URL
+  const params = new URLSearchParams(window.location.search);
+  const eventId = params.get("eventId");
+
+  if (!eventId) {
+    alert("Invalid event");
+    window.location.href = "events.html";
+  }
+
+  const form = document.getElementById("applyForm");
+
+  function show(type, text) {
+    const el = document.getElementById("msg");
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const skills = document.getElementById("skills").value.trim();
+    const reason = document.getElementById("reason").value.trim();
+    const availability = document.getElementById("availability").value.trim();
+
+    if (!name || !phone || !reason) {
+      show("error", "Please fill required fields.");
+      return;
+    }
+
+    try {
+      const res = await window.apiFetch("/applications", {
+        method: "POST",
+        body: {
+          eventId,
+          type: "detailed",
+          answers: {
+            name,
+            phone,
+            skills,
+            reason,
+            availability
+          }
+        }
+      });
+
+      if (!res?.success) {
+        show("error", res?.message || "Failed to apply.");
+        return;
+      }
+
+      show("success", "Application submitted successfully!");
+
+      setTimeout(() => {
+        window.location.href = "./my-events.html";
+      }, 1000);
+
+    } catch (err) {
+      show("error", err.message || "Something went wrong.");
+    }
+  });
+</script>
+
+</body>
+</html>

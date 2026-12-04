@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Manage Users</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine,
+    .select-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Manage Users</h1>
+        <p class="p-muted" style="margin-top:6px;">Control roles, status and user governance.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./reports.html">Reports</a>
+      </div>
+    </div>
+
+    <div class="glass" data-reveal style="margin-top:16px; padding:14px; border-radius:16px;">
+      <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px;">
+        <input id="q" class="input-cine" placeholder="Search by name/email..." />
+        <select id="role" class="select-cine">
+          <option value="">All Roles</option>
+          <option value="volunteer">Volunteer</option>
+          <option value="donor">Donor</option>
+          <option value="ngo">NGO</option>
+          <option value="admin">Admin</option>
+        </select>
+        <select id="status" class="select-cine">
+          <option value="">All Status</option>
+          <option value="active">Active</option>
+          <option value="blocked">Blocked</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <button id="btnSearch" class="btn-cine" type="button">Search →</button>
+        <button id="btnReset" class="btn-ghost" type="button">Reset</button>
+        <span class="p-muted" id="count" style="margin-left:auto; align-self:center;">0 users</span>
+      </div>
+    </div>
+
+    <div id="errorBox" class="auth-msg" style="margin-top:14px;"></div>
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+  </div>
+</section>
+
+<div id="modal" style="display:none; position:fixed; inset:0; z-index:80;">
+  <div id="modalBg" style="position:absolute; inset:0; background:rgba(0,0,0,0.65); backdrop-filter: blur(8px);"></div>
+  <div style="position:relative; height:100%; display:grid; place-items:center; padding:18px;">
+    <div class="glass" style="width:min(920px, 100%); border-radius:22px; padding:18px; position:relative;">
+      <button id="modalClose" class="btn-ghost" style="position:absolute; right:14px; top:14px;">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  requireRole("admin");
+
+  let usersCache = [];
+  const elCount = document.getElementById("count");
+
+  function setError(text = "") {
+    const el = document.getElementById("errorBox");
+    if (!el) return;
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function pill(text) {
+    return `<span class="pill">${text}</span>`;
+  }
+
+  function row(u) {
+    return `
+      <div class="glass card-hover" style="padding:16px;border-radius:18px;" data-reveal>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${u.name}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">${u.email}</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${pill("👤 " + u.role)}
+            ${pill(u.status === "active" ? "✅ Active" : "⛔ Blocked")}
+            <button class="btn-cine" style="padding:8px 12px;" onclick="openUser('${u._id}')">Edit →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    const el = document.getElementById("list");
+    el.innerHTML = list.map(row).join("");
+    elCount.textContent = `${list.length} users`;
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  async function fetchUsers() {
+    try {
+      setError("");
+
+      const q = document.getElementById("q").value.trim();
+      const role = document.getElementById("role").value;
+      const status = document.getElementById("status").value;
+
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (role) params.set("role", role);
+      if (status) params.set("status", status);
+
+      const queryString = params.toString();
+      const res = await window.apiRequest(`/admin/users${queryString ? `?${queryString}` : ""}`, "GET");
+
+      usersCache = Array.isArray(res?.data) ? res.data : [];
+      render(usersCache);
+    } catch (err) {
+      console.error("Failed to load users:", err);
+      usersCache = [];
+      render([]);
+      setError(err.message || "Failed to load users.");
+    }
+  }
+
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  window.openUser = (id) => {
+    const u = usersCache.find((x) => x._id === id);
+    if (!u) return;
+
+    modalContent.innerHTML = `
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:14px;">
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <strong>Edit User</strong>
+          <div style="margin-top:12px;display:grid;gap:10px;">
+            <input id="uname" class="input-cine" value="${u.name}" />
+            <input id="uemail" class="input-cine" value="${u.email}" disabled />
+            <select id="urole" class="select-cine">
+              <option value="volunteer" ${u.role === "volunteer" ? "selected" : ""}>Volunteer</option>
+              <option value="donor" ${u.role === "donor" ? "selected" : ""}>Donor</option>
+              <option value="ngo" ${u.role === "ngo" ? "selected" : ""}>NGO</option>
+              <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
+            </select>
+            <select id="ustatus" class="select-cine">
+              <option value="active" ${u.status === "active" ? "selected" : ""}>Active</option>
+              <option value="blocked" ${u.status === "blocked" ? "selected" : ""}>Blocked</option>
+            </select>
+
+            <button class="btn-cine" onclick="saveUser('${u._id}')" style="width:100%;justify-content:center;">
+              Save Changes →
+            </button>
+
+            <button class="btn-ghost" onclick="deleteUser('${u._id}')" style="width:100%;justify-content:center;">
+              Delete User
+            </button>
+
+            <div id="umsg" class="auth-msg"></div>
+          </div>
+        </div>
+
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <strong>Governance Note</strong>
+          <p class="p-muted" style="margin-top:6px;">
+            Blocking disables access. Role changes update permissions on next request.
+          </p>
+          <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+            <strong>Audit</strong>
+            <p class="p-muted" style="margin-top:6px;">User governance updates the backend directly.</p>
+          </div>
+        </div>
+      </div>
+      <style>@media (max-width: 980px){ #modalContent > div{ grid-template-columns:1fr; } }</style>
+    `;
+
+    modal.style.display = "block";
+  };
+
+  window.saveUser = async (id) => {
+    const msg = document.getElementById("umsg");
+    const payload = {
+      name: document.getElementById("uname").value.trim(),
+      role: document.getElementById("urole").value,
+      status: document.getElementById("ustatus").value
+    };
+
+    if (!payload.name) {
+      msg.className = "auth-msg show error";
+      msg.textContent = "Name required.";
+      return;
+    }
+
+    try {
+      const res = await window.apiRequest(`/admin/users/${id}`, "PUT", payload);
+
+      if (!res?.success) {
+        msg.className = "auth-msg show error";
+        msg.textContent = res?.message || "Failed to save user.";
+        return;
+      }
+
+      msg.className = "auth-msg show success";
+      msg.textContent = "User updated successfully.";
+      await fetchUsers();
+    } catch (err) {
+      console.error("Save user failed:", err);
+      msg.className = "auth-msg show error";
+      msg.textContent = err.message || "Failed to save user.";
+    }
+  };
+
+  window.deleteUser = async (id) => {
+    if (!confirm("Delete user permanently?")) return;
+
+    try {
+      const res = await window.apiRequest(`/admin/users/${id}`, "DELETE");
+
+      if (!res?.success) {
+        alert(res?.message || "Failed to delete user.");
+        return;
+      }
+
+      await fetchUsers();
+      modal.style.display = "none";
+    } catch (err) {
+      console.error("Delete user failed:", err);
+      alert(err.message || "Failed to delete user.");
+    }
+  };
+
+  function closeModal() {
+    modal.style.display = "none";
+  }
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBg").addEventListener("click", closeModal);
+
+  document.getElementById("btnSearch").addEventListener("click", fetchUsers);
+  document.getElementById("btnReset").addEventListener("click", async () => {
+    document.getElementById("q").value = "";
+    document.getElementById("role").value = "";
+    document.getElementById("status").value = "";
+    await fetchUsers();
+  });
+
+  fetchUsers();
+</script>
+
+</body>
+</html>

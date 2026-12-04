@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="../assets/favicon.ico" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Verify NGOs</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine,
+    .textarea-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .textarea-cine {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Verify NGOs</h1>
+        <p class="p-muted" style="margin-top:6px;">Review documents and approve or reject NGO verification.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./reports.html">Reports</a>
+      </div>
+    </div>
+
+    <div class="glass" data-reveal style="margin-top:16px; padding:14px; border-radius:16px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="q" class="input-cine" placeholder="Search NGO name / city..." style="flex:1;" />
+        <button id="btnSearch" class="btn-cine" type="button">Search →</button>
+        <button id="btnReset" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="auth-msg" style="margin-top:14px;"></div>
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px; border-radius:16px;">
+      <strong>No pending NGOs</strong>
+      <p class="p-muted" style="margin-top:6px;">Verification queue is clear.</p>
+    </div>
+  </div>
+</section>
+
+<div id="modal" style="display:none; position:fixed; inset:0; z-index:80;">
+  <div id="modalBg" style="position:absolute; inset:0; background:rgba(0,0,0,0.65); backdrop-filter: blur(8px);"></div>
+  <div style="position:relative; height:100%; display:grid; place-items:center; padding:18px;">
+    <div class="glass" style="width:min(980px, 100%); border-radius:22px; padding:18px; position:relative;">
+      <button id="modalClose" class="btn-ghost" style="position:absolute; right:14px; top:14px;">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  requireRole("admin");
+
+  let ngoQueue = [];
+
+  function setError(text = "") {
+    const el = document.getElementById("errorBox");
+    if (!el) return;
+
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function formatDate(value) {
+    const dt = value ? new Date(value) : null;
+    if (!dt || Number.isNaN(dt.getTime())) return "Unknown";
+    return dt.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function row(n) {
+    const id = n._id ? String(n._id) : "";
+
+    return `
+      <div class="glass card-hover" style="padding:16px;border-radius:18px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${n.name || "NGO"}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">
+              📍 ${n.city || "City"}, ${n.state || "State"} • Submitted: ${formatDate(n.submittedAt)}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="pill">⏳ Pending</span>
+            <button class="btn-cine review-btn" data-id="${id}">
+              Review →
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    const el = document.getElementById("list");
+    const empty = document.getElementById("empty");
+
+    if (!list.length) {
+      empty.style.display = "block";
+      el.innerHTML = "";
+      return;
+    }
+
+    empty.style.display = "none";
+    el.innerHTML = list.map(row).join("");
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  async function fetchPending() {
+    try {
+      setError("");
+
+      const q = document.getElementById("q").value.trim();
+      const url = q
+        ? `/admin/ngos/pending?q=${encodeURIComponent(q)}`
+        : "/admin/ngos/pending";
+
+      const res = await window.apiFetch(url, { method: "GET" });
+
+      ngoQueue = Array.isArray(res?.data) ? res.data : [];
+      render(ngoQueue);
+    } catch (err) {
+      console.error("Failed to load NGO queue:", err);
+      setError(err.message || "Failed to load NGO queue.");
+      ngoQueue = [];
+      render([]);
+    }
+  }
+
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  window.openReview = (id) => {
+    const n = ngoQueue.find((x) => x._id === id);
+    if (!n) return;
+
+    modalContent.innerHTML = `
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:14px;">
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <h2 class="h2-cine" style="font-size:1.5rem;">${n.name || "NGO"}</h2>
+          <p class="p-muted" style="margin-top:8px;">📍 ${n.city || "City"}, ${n.state || "State"}</p>
+
+          <div style="display:grid;gap:10px;margin-top:12px;">
+            <div class="glass" style="padding:12px;border-radius:16px;">
+              <strong>Contact</strong>
+              <p class="p-muted" style="margin-top:6px;">${n.contact || "Not available"} ${n.email ? "• " + n.email : ""}</p>
+            </div>
+            <div class="glass" style="padding:12px;border-radius:16px;">
+              <strong>Registration No</strong>
+              <p class="p-muted" style="margin-top:6px;">${n.regNo || "Not available"}</p>
+            </div>
+            <div class="glass" style="padding:12px;border-radius:16px;">
+              <strong>Documents</strong>
+              <p class="p-muted" style="margin-top:6px;">
+                ${
+                  n.docs
+                    ? `<a href="${n.docs}" target="_blank" class="btn-ghost" style="padding:8px 12px; display:inline-flex;">Open Docs</a>`
+                    : "No documents link provided"
+                }
+              </p>
+            </div>
+            <div class="glass" style="padding:12px;border-radius:16px;">
+              <strong>Address</strong>
+              <p class="p-muted" style="margin-top:6px;">${n.address || "Not available"}</p>
+            </div>
+          </div>
+
+          <div class="glass" style="margin-top:12px;padding:12px;border-radius:16px;">
+            <strong>Admin Note</strong>
+            <textarea id="note" class="textarea-cine" placeholder="Write reason or verification note..."></textarea>
+          </div>
+        </div>
+
+        <div class="glass" style="padding:16px;border-radius:18px;">
+          <strong>Decision</strong>
+          <p class="p-muted" style="margin-top:6px;">Choose what happens next.</p>
+
+          <button class="btn-cine" style="width:100%;justify-content:center;margin-top:10px;"
+                  onclick="decide('${n._id}','approved')">
+            ✅ Verify NGO →
+          </button>
+
+          <button class="btn-ghost" style="width:100%;justify-content:center;margin-top:10px;"
+                  onclick="decide('${n._id}','rejected')">
+            ❌ Reject NGO
+          </button>
+
+          <div id="dmsg" class="auth-msg" style="margin-top:12px;"></div>
+
+          <div class="glass" style="margin-top:14px;padding:12px;border-radius:16px;">
+            <strong>Rule of thumb</strong>
+            <p class="p-muted" style="margin-top:6px;">
+              Verify only if docs match name, address and registration.
+            </p>
+          </div>
+        </div>
+      </div>
+      <style>@media (max-width: 980px){ #modalContent > div{ grid-template-columns:1fr; } }</style>
+    `;
+
+    modal.style.display = "block";
+  };
+
+  window.decide = async (id, status) => {
+    const note = document.getElementById("note").value.trim();
+    const msg = document.getElementById("dmsg");
+
+    try {
+      const res = await window.apiRequest(`/admin/verify/${id}`, "POST", {
+        status,
+        note
+      });
+
+      if (!res?.success) {
+        msg.className = "auth-msg show error";
+        msg.textContent = res?.message || "Failed to update NGO status.";
+        return;
+      }
+
+      msg.className = "auth-msg show success";
+      msg.textContent = `NGO ${status} successfully.`;
+
+      ngoQueue = ngoQueue.filter((x) => x._id !== id);
+      render(ngoQueue);
+
+      setTimeout(() => {
+        modal.style.display = "none";
+      }, 700);
+    } catch (err) {
+      console.error("Verification decision failed:", err);
+      msg.className = "auth-msg show error";
+      msg.textContent = err.message || "Failed to update NGO status.";
+    }
+  };
+
+  function closeModal() {
+    modal.style.display = "none";
+  }
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBg").addEventListener("click", closeModal);
+
+  document.getElementById("btnSearch").addEventListener("click", fetchPending);
+  document.getElementById("btnReset").addEventListener("click", async () => {
+    document.getElementById("q").value = "";
+    await fetchPending();
+  });
+
+  document.addEventListener("DOMContentLoaded", fetchPending);
+  document.addEventListener("click", function (e) {
+    if (e.target.classList.contains("review-btn")) {
+      const id = e.target.getAttribute("data-id");
+      openReview(id);
+    }
+  });
+</script>
+
+</body>
+</html>

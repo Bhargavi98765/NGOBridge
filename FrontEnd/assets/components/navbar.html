@@ -1,0 +1,49 @@
+<!-- FrontEnd/assets/components/navbar.html -->
+<div class="navbar-wrap nav-pro">
+  <div class="container navbar nav-pro-inner">
+    <!-- LEFT: brand -->
+    <a class="brand nav-pro-brand" data-link="public/index.html" aria-label="NGOBridge Home">
+      <span class="brand-badge"></span>
+      <span class="brand-text">NGOBridge</span>
+    </a>
+
+    <!-- MOBILE burger -->
+    <button class="burger" id="navBurger" aria-label="Open Menu">☰</button>
+
+    <!-- CENTER: links -->
+    <nav class="navlinks nav-pro-center" id="navLinks">
+      <a data-link="public/index.html">Home</a>
+      <a data-link="public/ngos.html">NGOs</a>
+      <a data-link="public/events.html">Events</a>
+      <a data-link="public/about.html">About</a>
+    </nav>
+
+    <!-- RIGHT: CTA + user -->
+    <div class="nav-pro-right">
+      <!-- Logged out CTA -->
+      <a data-link="public/role-select.html" class="nav-cta" id="navJoinCta">
+        Join
+        <span class="nav-cta-arrow">→</span>
+      </a>
+
+      <!-- Logged in user chip -->
+      <div class="nav-user" id="navUserWrap" style="display:none;">
+        <button class="nav-user-btn" id="navUserBtn" type="button" aria-label="Account menu">
+          <span class="nav-user-dot"></span>
+          <span class="nav-user-name" id="navUserName">User</span>
+          <span class="nav-user-caret">▾</span>
+        </button>
+
+        <div class="nav-user-menu" id="navUserMenu">
+          <a class="nav-user-item" href="#" id="navDashLink">Dashboard</a>
+
+          <!-- ✅ NGO-only links (hidden by default; show via JS when role === 'ngo') -->
+          <a class="nav-user-item" href="#" id="navNgoVolunteers" style="display:none;">Your Volunteers</a>
+          <a class="nav-user-item" href="#" id="navNgoDonations" style="display:none;">Your Donations</a>
+
+          <button class="nav-user-item danger" id="navLogoutBtn" type="button">Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

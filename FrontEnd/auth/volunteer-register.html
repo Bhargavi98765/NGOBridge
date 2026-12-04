@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volunteer Registration | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/auth.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<main class="auth-wrap">
+  <section class="glass auth-card" data-reveal>
+    <h2 class="auth-title">Join as a Volunteer</h2>
+    <p class="auth-subtitle">Create your account and start volunteering for real impact.</p>
+
+    <div class="auth-tabs">
+      <a class="auth-tab" href="./volunteer-login.html">Sign In</a>
+      <a class="auth-tab active" href="./volunteer-register.html">Register</a>
+    </div>
+
+    <div class="glass" style="padding:12px 14px; margin-bottom:14px; border-radius:16px;">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <span style="font-weight:900;">✨ Smart Matching</span>
+        <span class="p-muted">We suggest events based on your skills & availability.</span>
+      </div>
+    </div>
+
+    <form id="volRegisterForm" novalidate>
+
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input id="name" type="text" placeholder="Your full name" autocomplete="name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number *</label>
+        <input id="phone" type="tel" placeholder="10-digit phone number" autocomplete="tel" required />
+      </div>
+
+      <div class="form-group">
+        <label for="dob">Date of Birth *</label>
+        <input id="dob" type="date" required />
+      </div>
+
+      <div class="form-group">
+        <label for="skills">Skills & Expertise</label>
+        <input id="skills" type="text" placeholder="e.g., Teaching, First Aid, Social Media" />
+      </div>
+
+      <div class="form-group">
+        <label for="availability">Availability</label>
+        <select id="availability">
+          <option value="">Select availability</option>
+          <option value="weekends">Weekends</option>
+          <option value="weekdays">Weekdays</option>
+          <option value="evenings">Evenings</option>
+          <option value="flexible">Flexible</option>
+        </select>
+      </div>
+
+      <div class="glass" style="padding:14px;border-radius:16px;margin:14px 0;">
+        <label style="margin-bottom:10px; font-weight:800;">Areas of Interest</label>
+
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+          <label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-weight:700;">
+            <input type="checkbox" name="interests" value="education" style="width:auto;" />
+            Education
+          </label>
+
+          <label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-weight:700;">
+            <input type="checkbox" name="interests" value="healthcare" style="width:auto;" />
+            Healthcare
+          </label>
+
+          <label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-weight:700;">
+            <input type="checkbox" name="interests" value="animal_welfare" style="width:auto;" />
+            Animal Welfare
+          </label>
+
+          <label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-weight:700;">
+            <input type="checkbox" name="interests" value="environment" style="width:auto;" />
+            Environment
+          </label>
+
+          <label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-weight:700;">
+            <input type="checkbox" name="interests" value="disaster_relief" style="width:auto;" />
+            Disaster Relief
+          </label>
+
+          <label style="display:flex;gap:10px;align-items:center;margin:0;color:var(--muted);font-weight:700;">
+            <input type="checkbox" name="interests" value="community" style="width:auto;" />
+            Community Service
+          </label>
+        </div>
+      </div>
+
+      <div class="glass" style="padding:14px;border-radius:16px;margin:14px 0;">
+        <label style="margin-bottom:10px; font-weight:800;">Emergency Contact</label>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="emgName">Contact Name</label>
+          <input id="emgName" type="text" placeholder="Emergency contact name" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="emgPhone">Contact Phone</label>
+          <input id="emgPhone" type="tel" placeholder="Emergency phone number" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email Address *</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password *</label>
+        <input id="password" type="password" placeholder="Create a strong password" autocomplete="new-password" required />
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password *</label>
+        <input id="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password" required />
+      </div>
+
+      <button id="btnSubmit" class="btn-cine" type="submit" style="width:100%; justify-content:center;">
+        Create Account →
+      </button>
+
+      <div id="msg" class="auth-msg"></div>
+
+      <div class="auth-footer">
+        Already have an account?
+        <a href="./volunteer-login.html" style="text-decoration:none;color:rgba(6,182,212,0.95);font-weight:900;">
+          Sign In
+        </a>
+      </div>
+
+    </form>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js" defer></script>
+
+<script>
+  function getCheckedValues(name) {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map((x) => x.value);
+  }
+
+  function showMsg(type, text) {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = "auth-msg";
+    el.textContent = "";
+  }
+
+  const form = document.getElementById("volRegisterForm");
+  const btn = document.getElementById("btnSubmit");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearMsg();
+
+    btn.disabled = true;
+    btn.style.opacity = "0.85";
+    btn.textContent = "Creating account...";
+
+    try {
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const dob = document.getElementById("dob").value;
+      const skills = document.getElementById("skills").value.trim();
+      const availability = document.getElementById("availability").value;
+      const interests = getCheckedValues("interests");
+      const emgName = document.getElementById("emgName").value.trim();
+      const emgPhone = document.getElementById("emgPhone").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (!name || !phone || !dob || !email || !password) {
+        showMsg("error", "Please fill all required fields (*).");
+        return;
+      }
+
+      if (!/^\d{10}$/.test(phone)) {
+        showMsg("error", "Phone number must be exactly 10 digits.");
+        return;
+      }
+
+      if (password.length < 6) {
+        showMsg("error", "Password must be at least 6 characters.");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showMsg("error", "Passwords do not match.");
+        return;
+      }
+
+      const aboutParts = [
+        `DOB: ${dob}`,
+        interests.length ? `Interests: ${interests.join(", ")}` : "",
+        emgName ? `Emergency Contact: ${emgName}` : "",
+        emgPhone ? `Emergency Phone: ${emgPhone}` : ""
+      ].filter(Boolean);
+
+      const res = await apiRequest("/auth/register", "POST", {
+        role: "volunteer",
+        name,
+        email,
+        password,
+        phone,
+        city: "",
+        address: "",
+        skills: skills
+          ? skills.split(",").map((x) => x.trim()).filter(Boolean)
+          : [],
+        availability,
+        about: aboutParts.join(" | ")
+      });
+
+      if (!res?.success) {
+        showMsg("error", res?.message || "Registration failed.");
+        return;
+      }
+
+      showMsg("success", "Account created successfully! Redirecting to Sign In...");
+
+      setTimeout(() => {
+        window.location.assign("./volunteer-login.html");
+      }, 800);
+    } catch (err) {
+      console.error("Volunteer register failed:", err);
+      showMsg("error", err.message || "Registration failed.");
+    } finally {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.textContent = "Create Account →";
+    }
+  });
+</script>
+
+</body>
+</html>

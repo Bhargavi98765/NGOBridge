@@ -1,0 +1,41 @@
+<!-- FrontEnd/assets/components/footer.html -->
+<footer>
+  <div class="container footer-grid">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <span class="brand-badge" style="width:30px;height:30px;border-radius:10px;"></span>
+        <strong>NGOBridge</strong>
+      </div>
+      <p class="p-muted">
+        Connecting verified NGOs, donors, and volunteers — with transparent impact.
+      </p>
+      <small class="p-muted">© <span id="year"></span> NGOBridge</small>
+    </div>
+
+    <div>
+      <strong>Explore</strong>
+      <div style="margin-top:10px;display:grid;gap:8px;">
+        <a data-link="public/ngos.html">Discover NGOs</a>
+        <a data-link="public/events.html">Events</a>
+        <a data-link="public/about.html">About</a>
+      </div>
+    </div>
+
+    <div>
+      <strong>Start</strong>
+      <div style="margin-top:10px;display:grid;gap:8px;">
+        <a data-link="public/role-select.html">Role Select</a>
+        <a data-link="auth/volunteer-login.html">Volunteer Login</a>
+        <a data-link="auth/donor-login.html">Donor Login</a>
+        <a data-link="auth/ngo-login.html">NGO Login</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const y = document.getElementById("year");
+      if (y) y.textContent = new Date().getFullYear();
+    })();
+  </script>
+</footer>

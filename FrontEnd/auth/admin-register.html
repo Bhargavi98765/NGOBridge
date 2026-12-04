@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Registration | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/auth.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<main class="auth-wrap">
+  <section class="glass auth-card" data-reveal>
+    <h2 class="auth-title">Admin Registration</h2>
+    <p class="auth-subtitle">Request secure admin access (approval required).</p>
+
+    <div class="auth-tabs">
+      <a class="auth-tab" href="./admin-login.html">Sign In</a>
+      <a class="auth-tab active" href="./admin-register.html">Register</a>
+    </div>
+
+    <form id="adminRegisterForm" novalidate>
+
+      <div class="form-group">
+        <label for="name">Full Name *</label>
+        <input id="name" type="text" placeholder="Your full name" autocomplete="name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="employeeId">Employee ID *</label>
+        <input id="employeeId" type="text" placeholder="College/Org employee ID" required />
+      </div>
+
+      <div class="form-group">
+        <label for="department">Department</label>
+        <select id="department">
+          <option value="">Select department</option>
+          <option value="operations">Operations</option>
+          <option value="verification">Verification</option>
+          <option value="support">Support</option>
+          <option value="analytics">Analytics</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="adminRole">Role</label>
+        <select id="adminRole">
+          <option value="">Select admin role</option>
+          <option value="super_admin">Super Admin</option>
+          <option value="ngo_verifier">NGO Verifier</option>
+          <option value="event_manager">Event Manager</option>
+          <option value="user_manager">User Manager</option>
+          <option value="report_manager">Report Manager</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="accessLevel">Requested Access Level</label>
+        <select id="accessLevel">
+          <option value="">Select access level</option>
+          <option value="basic">Basic</option>
+          <option value="moderator">Moderator</option>
+          <option value="advanced">Advanced</option>
+          <option value="full">Full Control</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone Number</label>
+        <input id="phone" type="tel" placeholder="10-digit phone number" autocomplete="tel" />
+      </div>
+
+      <div class="glass" style="padding:14px;border-radius:16px;margin:14px 0;">
+        <label style="margin-bottom:10px; font-weight:800;">Emergency Contact</label>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="emgName">Contact Name</label>
+          <input id="emgName" type="text" placeholder="Emergency contact name" />
+        </div>
+
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="emgPhone">Contact Phone</label>
+          <input id="emgPhone" type="tel" placeholder="Emergency phone number" />
+        </div>
+      </div>
+
+      <label style="display:flex;gap:10px;align-items:center;margin:10px 0 14px;color:var(--muted);font-weight:700;">
+        <input id="twofa" type="checkbox" style="width:auto;" />
+        Enable Two-Factor Authentication (recommended)
+      </label>
+
+      <div class="form-group">
+        <label for="email">Admin Email *</label>
+        <input id="email" type="email" placeholder="admin@ngobridge.com" autocomplete="email" required />
+      </div>
+
+      <button class="btn-cine" type="submit" style="width:100%; justify-content:center;">
+        Request Access →
+      </button>
+
+      <div id="msg" class="auth-msg"></div>
+
+      <div class="auth-footer">
+        Already approved?
+        <a href="./admin-login.html" style="text-decoration:none;color:rgba(6,182,212,0.95);font-weight:900;">
+          Sign In
+        </a>
+      </div>
+
+    </form>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../assets/js/main.js" defer></script>
+
+<script>
+  function showMsg(type, text) {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = "auth-msg";
+    el.textContent = "";
+  }
+
+  document.getElementById("adminRegisterForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    clearMsg();
+
+    const payload = {
+      name: document.getElementById("name").value.trim(),
+      employeeId: document.getElementById("employeeId").value.trim(),
+      department: document.getElementById("department").value,
+      adminRole: document.getElementById("adminRole").value,
+      accessLevel: document.getElementById("accessLevel").value,
+      phone: document.getElementById("phone").value.trim(),
+      emergencyContact: {
+        name: document.getElementById("emgName").value.trim(),
+        phone: document.getElementById("emgPhone").value.trim()
+      },
+      twoFactorEnabled: document.getElementById("twofa").checked,
+      email: document.getElementById("email").value.trim().toLowerCase(),
+      requestedAt: new Date().toISOString(),
+      status: "pending"
+    };
+
+    if (!payload.name || !payload.employeeId || !payload.email) {
+      showMsg("error", "Please fill all required fields (*).");
+      return;
+    }
+
+    // ✅ Save request locally for now (backend admin-requests API comes next)
+    const existing = JSON.parse(localStorage.getItem("ngobridge_admin_requests") || "[]");
+    existing.push(payload);
+    localStorage.setItem("ngobridge_admin_requests", JSON.stringify(existing));
+
+    showMsg("success", "Request recorded. Please contact the system owner for approval. Redirecting...");
+    setTimeout(() => {
+      window.location.href = "./admin-login.html";
+    }, 1000);
+  });
+</script>
+
+</body>
+</html>

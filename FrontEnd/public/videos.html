@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Videos | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .input-cine:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .badge-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      color: rgba(2, 6, 23, 0.82);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:42px 0 10px;">
+  <div class="glass" style="padding:22px; position:relative; overflow:hidden;">
+    <div style="position:absolute; inset:-90px;
+      background: radial-gradient(circle at 20% 15%, rgba(251,113,133,0.16), transparent 60%),
+                  radial-gradient(circle at 80% 25%, rgba(34,211,238,0.16), transparent 62%),
+                  radial-gradient(circle at 50% 95%, rgba(124,58,237,0.18), transparent 62%);
+      filter: blur(12px); opacity:0.9;"></div>
+
+    <div style="position:relative;">
+      <div data-reveal>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Impact Reels</h1>
+        <p class="p-muted" style="margin-top:8px; max-width:920px;">
+          Short stories from the ground — events, transformations, and community wins.
+        </p>
+      </div>
+
+      <div class="glass" data-reveal style="margin-top:16px; padding:14px; border-radius:16px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input id="q" class="input-cine" placeholder="Search videos (ngo, event, tags...)" style="flex:1;" />
+          <button id="btnSearch" class="btn-cine" type="button">Search →</button>
+          <button id="btnReset" class="btn-ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div id="grid" style="margin-top:16px; display:grid; grid-template-columns: repeat(3, 1fr); gap:12px;"></div>
+
+      <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px; border-radius:16px;">
+        <strong>No videos found</strong>
+        <p class="p-muted" id="emptyText" style="margin-top:6px;">Try searching different keywords.</p>
+      </div>
+
+      <style>
+        @media (max-width: 980px){ #grid{ grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 560px){ #grid{ grid-template-columns: 1fr; } }
+      </style>
+    </div>
+  </div>
+</section>
+
+<div id="modal" style="display:none; position:fixed; inset:0; z-index:80;">
+  <div id="modalBg" style="position:absolute; inset:0; background:rgba(0,0,0,0.65); backdrop-filter: blur(8px);"></div>
+  <div style="position:relative; height:100%; display:grid; place-items:center; padding:18px;">
+    <div class="glass" style="width:min(920px, 100%); border-radius:22px; padding:18px; position:relative;">
+      <button id="modalClose" class="btn-ghost" style="position:absolute; right:14px; top:14px;">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js" defer></script>
+
+<script>
+  const elGrid = document.getElementById("grid");
+  const elEmpty = document.getElementById("empty");
+  const elEmptyText = document.getElementById("emptyText");
+
+  let videosCache = [];
+
+  function badge(text) {
+    return `<span class="badge-light">${text}</span>`;
+  }
+
+  function normalizeVideo(v) {
+    return {
+      id: v._id || v.id || "",
+      title: v.title || "Untitled Video",
+      ngo: v.ngoName || v.ngo || "NGOBridge",
+      tags: Array.isArray(v.tags) ? v.tags : [],
+      views: Number(v.views || 0),
+      likes: Number(v.likes || 0),
+      description: v.description || "No description available.",
+      thumb: v.thumb || "🎬",
+      videoUrl: v.videoUrl || "",
+      ngoId: v.ngoId || ""
+    };
+  }
+
+  function card(v) {
+    return `
+      <div class="glass card-hover" data-reveal
+           style="padding:14px; border-radius:18px; cursor:pointer;"
+           onclick="openVideo('${v.id}')">
+        <div class="glass" style="border-radius:16px; padding:18px; text-align:center; font-size:44px;">
+          ${v.thumb}
+        </div>
+
+        <div style="margin-top:12px;">
+          <strong>${v.title}</strong>
+          <p class="p-muted" style="margin-top:6px; font-size:0.92rem;">${v.ngo}</p>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+          ${badge(`👁️ ${v.views}`)}
+          ${badge(`❤️ ${v.likes}`)}
+          ${(v.tags || []).slice(0, 2).map(t => badge(`#${t}`)).join(" ")}
+        </div>
+
+        <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+          <span class="btn-ghost" style="padding:8px 12px;">Watch</span>
+          <span class="btn-cine" style="padding:8px 12px;">Support →</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    if (!list.length) {
+      elGrid.innerHTML = "";
+      elEmpty.style.display = "block";
+      return;
+    }
+
+    elEmpty.style.display = "none";
+    elGrid.innerHTML = list.map(card).join("");
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  async function fetchVideos() {
+    const q = document.getElementById("q").value.trim();
+
+    try {
+      const url = q ? `/videos?q=${encodeURIComponent(q)}` : "/videos";
+      const res = await apiRequest(url, "GET");
+      const list = Array.isArray(res?.data) ? res.data.map(normalizeVideo) : [];
+      videosCache = list;
+      return list;
+    } catch (err) {
+      console.error("Failed to load videos:", err);
+      videosCache = [];
+      return [];
+    }
+  }
+
+  const modal = document.getElementById("modal");
+  const modalContent = document.getElementById("modalContent");
+
+  window.openVideo = async (id) => {
+    const v = videosCache.find(x => x.id === id);
+    if (!v) return;
+
+    const watchBlock = v.videoUrl
+      ? `
+        <video controls style="width:100%; border-radius:18px;">
+          <source src="${v.videoUrl}" />
+          Your browser does not support video playback.
+        </video>
+      `
+      : `
+        <div class="glass" style="border-radius:18px; padding:34px; text-align:center; font-size:64px;">
+          ${v.thumb}
+        </div>
+      `;
+
+    const supportHref = v.ngoId
+      ? `./ngo-profile.html?id=${v.ngoId}`
+      : "./ngos.html";
+
+    modalContent.innerHTML = `
+      <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:14px;">
+        <div class="glass" style="padding:16px; border-radius:18px;">
+          ${watchBlock}
+          <h2 class="h2-cine" style="margin-top:12px; font-size:1.5rem;">${v.title}</h2>
+          <p class="p-muted" style="margin-top:8px;">${v.description}</p>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+            ${badge(`👁️ ${v.views} views`)}
+            ${badge(`❤️ ${v.likes} likes`)}
+            ${badge(`🏢 ${v.ngo}`)}
+          </div>
+        </div>
+
+        <div class="glass" style="padding:16px; border-radius:18px;">
+          <strong>Actions</strong>
+          <p class="p-muted" style="margin-top:6px;">Support the NGO behind this story.</p>
+
+          <div style="display:grid; gap:10px; margin-top:12px;">
+            <a class="btn-cine" href="${supportHref}" style="justify-content:center;">View NGO →</a>
+            <a class="btn-ghost" href="./ngos.html" style="justify-content:center;">Explore NGOs</a>
+          </div>
+        </div>
+      </div>
+      <style>
+        @media (max-width: 980px){ #modalContent > div{ grid-template-columns: 1fr; } }
+      </style>
+    `;
+
+    modal.style.display = "block";
+  };
+
+  function closeModal() {
+    modal.style.display = "none";
+  }
+
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  document.getElementById("modalBg").addEventListener("click", closeModal);
+
+  document.getElementById("btnSearch").addEventListener("click", async () => {
+    const list = await fetchVideos();
+    elEmptyText.textContent = "No videos found from backend.";
+    render(list);
+  });
+
+  document.getElementById("btnReset").addEventListener("click", async () => {
+    document.getElementById("q").value = "";
+    const list = await fetchVideos();
+    elEmptyText.textContent = "No videos available yet.";
+    render(list);
+  });
+
+  (async () => {
+    const list = await fetchVideos();
+    elEmptyText.textContent = "No videos available yet.";
+    render(list);
+  })();
+</script>
+
+</body>
+</html>

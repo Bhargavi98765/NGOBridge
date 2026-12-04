@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donate | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .donate-page {
+      padding: 36px 0 60px;
+    }
+
+    .donate-shell {
+      padding: 20px;
+      border-radius: 26px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .donate-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-card {
+      padding: 20px;
+      border-radius: 22px;
+    }
+
+    .hero-card {
+      overflow: hidden;
+      border-radius: 24px;
+      margin-bottom: 18px;
+    }
+
+    .hero-cover {
+      min-height: 300px;
+      position: relative;
+      display: grid;
+      align-items: end;
+      background:
+        linear-gradient(180deg, rgba(2, 6, 23, 0.10), rgba(2, 6, 23, 0.74)),
+        linear-gradient(135deg, rgba(22, 163, 74, 0.18), rgba(6, 182, 212, 0.18));
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 24px;
+      color: #fff;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.20);
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-title {
+      font-size: clamp(1.7rem, 3vw, 2.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 10px;
+    }
+
+    .hero-desc {
+      color: rgba(255,255,255,0.9);
+      max-width: 760px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.20);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .donate-main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.08rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .preset-btn {
+      border: 1px solid rgba(2, 6, 23, 0.10);
+      background: rgba(255,255,255,0.78);
+      border-radius: 16px;
+      padding: 14px 12px;
+      font-weight: 900;
+      font-size: 0.96rem;
+      color: rgba(2, 6, 23, 0.88);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      transform: translateY(-2px);
+      background: rgba(22, 163, 74, 0.10);
+      border-color: rgba(22, 163, 74, 0.24);
+      box-shadow: 0 14px 28px rgba(22, 163, 74, 0.10);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: rgba(2, 6, 23, 0.84);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 6px;
+      color: rgba(2, 6, 23, 0.84);
+    }
+
+    .check-row input {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .submit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .form-status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(2, 6, 23, 0.10);
+      background: rgba(255,255,255,0.86);
+      color: rgba(2, 6, 23, 0.88);
+    }
+
+    .form-status.show {
+      display: block;
+    }
+
+    .form-status.success {
+      border-color: rgba(22, 163, 74, 0.24);
+      background: rgba(22, 163, 74, 0.10);
+    }
+
+    .form-status.error {
+      border-color: rgba(249, 115, 22, 0.24);
+      background: rgba(249, 115, 22, 0.10);
+    }
+
+    .sidebar {
+      display: grid;
+      gap: 18px;
+      position: sticky;
+      top: 92px;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.96rem;
+      color: rgba(2, 6, 23, 0.88);
+    }
+
+    .summary-divider {
+      height: 1px;
+      background: rgba(2, 6, 23, 0.08);
+      margin: 4px 0;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 1.12rem;
+      font-weight: 900;
+    }
+
+    .impact-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .impact-card {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(2, 6, 23, 0.08);
+    }
+
+    .impact-card strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .ngo-mini {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 14px;
+      align-items: center;
+    }
+
+    .ngo-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(22,163,74,0.18), rgba(6,182,212,0.18));
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .ngo-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .muted-text {
+      color: var(--muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .checkout-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .checkout-method {
+      position: relative;
+    }
+
+    .checkout-method input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .checkout-method-card {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(2, 6, 23, 0.10);
+      background: rgba(255,255,255,0.84);
+      cursor: pointer;
+      transition: 0.2s ease;
+      min-height: 110px;
+    }
+
+    .checkout-method-card p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .checkout-method-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .checkout-method-top strong {
+      font-size: 1rem;
+    }
+
+    .checkout-method-top span {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.10);
+      color: rgba(2, 6, 23, 0.72);
+    }
+
+    .checkout-method input:checked + .checkout-method-card {
+      border-color: rgba(6, 182, 212, 0.24);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(236,254,255,0.92));
+      box-shadow: 0 18px 40px rgba(6, 182, 212, 0.12);
+      transform: translateY(-2px);
+    }
+
+    .fake-checkout-box {
+      margin-top: 4px;
+      border-radius: 22px;
+      border: 1px solid rgba(2, 6, 23, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,255,255,0.78));
+      padding: 18px;
+    }
+
+    .fake-checkout-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .fake-checkout-head p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .secure-badge,
+    .secure-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.10);
+      border: 1px solid rgba(22, 163, 74, 0.16);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .fake-payment-body {
+      display: grid;
+      gap: 12px;
+    }
+
+    .pay-ui {
+      border-radius: 18px;
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(2, 6, 23, 0.08);
+      padding: 16px;
+    }
+
+    .pay-ui-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .fake-input {
+      width: 100%;
+      border: 1px solid rgba(2, 6, 23, 0.10);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: rgba(255,255,255,0.94);
+      color: rgba(2, 6, 23, 0.9);
+      outline: none;
+    }
+
+    .fake-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkout-summary-card {
+      border-radius: 24px;
+    }
+
+    .checkout-summary-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .checkout-amount-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(22,163,74,0.10), rgba(6,182,212,0.10));
+      border: 1px solid rgba(2, 6, 23, 0.08);
+    }
+
+    .checkout-amount-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-bottom: 6px;
+    }
+
+    .checkout-amount-box strong {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .trust-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .trust-badges span {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(2, 6, 23, 0.08);
+    }
+
+    .payment-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.45);
+      display: grid;
+      place-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .payment-modal-card {
+      width: min(460px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(255,255,255,0.88));
+      border: 1px solid rgba(2, 6, 23, 0.10);
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.18);
+      border-radius: 28px;
+      padding: 28px;
+      text-align: center;
+    }
+
+    .payment-modal-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+      font-size: 2rem;
+      background: rgba(22, 163, 74, 0.10);
+    }
+
+    .payment-modal-card p {
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .payment-modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1100px) {
+      .donate-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .preset-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .checkout-methods {
+        grid-template-columns: 1fr;
+      }
+
+      .fake-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .donate-shell {
+        padding: 14px;
+      }
+
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .submit-row .btn-cine,
+      .submit-row .btn-ghost {
+        width: 100%;
+      }
+
+      .ngo-mini {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <section class="container donate-page">
+    <div class="glass donate-shell">
+      <a href="../public/ngos.html" class="btn-ghost back-link">← Back to NGOs</a>
+
+      <div id="loadingState" class="glass section-card">
+        <h3>Loading donation page...</h3>
+        <p class="muted-text">Please wait while we fetch the NGO details.</p>
+      </div>
+
+      <div id="pageContent" class="hidden">
+        <div class="glass hero-card">
+          <div id="heroCover" class="hero-cover">
+            <div class="hero-content">
+              <div class="hero-badge">💚 Support With Confidence</div>
+              <h1 id="heroTitle" class="hero-title">Donate to this NGO</h1>
+              <p id="heroDesc" class="hero-desc">Your support helps meaningful causes reach more people.</p>
+
+              <div class="hero-meta">
+                <span id="heroCause" class="meta-pill">🎯 General</span>
+                <span id="heroLocation" class="meta-pill">📍 India</span>
+                <span id="heroVerify" class="meta-pill">✅ Active</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="donate-layout">
+          <div class="donate-main">
+            <div class="glass section-card">
+              <div class="section-head">
+                <div>
+                  <div class="section-title">Choose donation amount</div>
+                  <div class="section-note">A premium checkout feel without a real payment gateway integration.</div>
+                </div>
+              </div>
+
+              <form id="donationForm">
+                <div class="preset-grid" id="presetGrid">
+                  <button type="button" class="preset-btn" data-amount="250">₹250</button>
+                  <button type="button" class="preset-btn" data-amount="500">₹500</button>
+                  <button type="button" class="preset-btn" data-amount="1000">₹1000</button>
+                  <button type="button" class="preset-btn" data-amount="2500">₹2500</button>
+                </div>
+
+                <div class="form-grid">
+                  <div class="field-group">
+                    <label class="field-label" for="amount">Donation Amount (₹)</label>
+                    <input id="amount" class="input-cine" type="number" min="1" step="1" placeholder="Enter amount" required />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="paymentMethodText">Payment Method</label>
+                    <input id="paymentMethodText" class="input-cine" type="text" value="UPI" readonly />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="donorName">Your Name</label>
+                    <input id="donorName" class="input-cine" type="text" placeholder="Your full name" />
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="donorEmail">Email</label>
+                    <input id="donorEmail" class="input-cine" type="email" placeholder="you@example.com" />
+                  </div>
+
+                  <div class="field-group full">
+                    <label class="field-label">Choose Payment Mode</label>
+
+                    <div class="checkout-methods">
+                      <label class="checkout-method">
+                        <input type="radio" name="paymentMethod" value="upi" checked />
+                        <div class="checkout-method-card">
+                          <div class="checkout-method-top">
+                            <strong>UPI</strong>
+                            <span>Fastest</span>
+                          </div>
+                          <p>Pay using any UPI app</p>
+                        </div>
+                      </label>
+
+                      <label class="checkout-method">
+                        <input type="radio" name="paymentMethod" value="card" />
+                        <div class="checkout-method-card">
+                          <div class="checkout-method-top">
+                            <strong>Card</strong>
+                            <span>Visa / Mastercard</span>
+                          </div>
+                          <p>Debit or credit card payment</p>
+                        </div>
+                      </label>
+
+                      <label class="checkout-method">
+                        <input type="radio" name="paymentMethod" value="netbanking" />
+                        <div class="checkout-method-card">
+                          <div class="checkout-method-top">
+                            <strong>Net Banking</strong>
+                            <span>All major banks</span>
+                          </div>
+                          <p>Pay directly from your bank</p>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+
+                  <div class="field-group full">
+                    <div class="fake-checkout-box">
+                      <div class="fake-checkout-head">
+                        <div>
+                          <strong>Secure Checkout</strong>
+                          <p>Modern payment-style experience for a more polished donation flow</p>
+                        </div>
+                        <span class="secure-badge">🔒 Encrypted</span>
+                      </div>
+
+                      <div id="fakePaymentBody" class="fake-payment-body"></div>
+                    </div>
+                  </div>
+
+                  <div class="field-group full">
+                    <label class="field-label" for="message">Message to NGO</label>
+                    <textarea id="message" class="input-cine textarea-cine" placeholder="Write a short note of encouragement or support..."></textarea>
+                  </div>
+
+                  <div class="field-group full">
+                    <label class="check-row">
+                      <input type="checkbox" id="anonymous" />
+                      <span>Make this donation anonymous</span>
+                    </label>
+                  </div>
+
+                  <div class="field-group full">
+                    <label class="check-row">
+                      <input type="checkbox" id="agree" required />
+                      <span>I confirm that I want to donate this amount and understand this action will be recorded.</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div id="formStatus" class="form-status" style="margin-top:14px;"></div>
+
+                <div class="submit-row">
+                  <button id="submitBtn" type="submit" class="btn-cine">Proceed to Secure Donation</button>
+                  <a href="../public/ngos.html" class="btn-ghost">Cancel</a>
+                </div>
+              </form>
+            </div>
+
+            <div class="glass section-card">
+              <div class="section-head">
+                <div class="section-title">How your support can help</div>
+                <div class="section-note">Illustrative examples</div>
+              </div>
+
+              <div class="impact-grid" id="impactGrid">
+                <div class="impact-card">
+                  <strong>₹250</strong>
+                  <span class="muted-text">Can support basic supplies for a small activity.</span>
+                </div>
+                <div class="impact-card">
+                  <strong>₹500</strong>
+                  <span class="muted-text">Can help fund one focused community need.</span>
+                </div>
+                <div class="impact-card">
+                  <strong>₹1000+</strong>
+                  <span class="muted-text">Can contribute meaningfully to an ongoing program or event.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sidebar">
+            <div class="glass section-card checkout-summary-card">
+              <div class="checkout-summary-head">
+                <div>
+                  <div class="section-title">Checkout Summary</div>
+                  <div class="section-note">Safe, simple, transparent</div>
+                </div>
+                <div class="secure-mini">🔐 Secure</div>
+              </div>
+
+              <div class="ngo-mini">
+                <div class="ngo-thumb" id="ngoThumb">N</div>
+                <div>
+                  <strong id="ngoName">NGO Name</strong>
+                  <p id="ngoAboutMini" class="muted-text" style="margin-top:4px;">Cause-focused support through NGOBridge.</p>
+                </div>
+              </div>
+
+              <div class="checkout-amount-box">
+                <span>You pay</span>
+                <strong id="summaryTotal">₹0</strong>
+              </div>
+
+              <div class="summary-list">
+                <div class="summary-item">
+                  <span>Donation Amount</span>
+                  <strong id="summaryAmount">₹0</strong>
+                </div>
+
+                <div class="summary-item">
+                  <span>Platform Fee</span>
+                  <strong>₹0</strong>
+                </div>
+
+                <div class="summary-item">
+                  <span>Taxes</span>
+                  <strong>₹0</strong>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-total">
+                  <span>Total Payable</span>
+                  <span id="summaryTotalBottom">₹0</span>
+                </div>
+              </div>
+
+              <div class="trust-badges">
+                <span>✅ Verified NGO</span>
+                <span>🔒 Secure Form</span>
+                <span>⚡ Instant Request</span>
+              </div>
+            </div>
+
+            <div class="glass section-card">
+              <div class="section-head">
+                <div class="section-title">NGO Details</div>
+              </div>
+
+              <div style="display:grid; gap:12px;">
+                <div>
+                  <div class="muted-text" style="font-size:0.82rem; font-weight:800; text-transform:uppercase;">Cause</div>
+                  <div id="ngoCause">General</div>
+                </div>
+
+                <div>
+                  <div class="muted-text" style="font-size:0.82rem; font-weight:800; text-transform:uppercase;">Location</div>
+                  <div id="ngoLocation">Not available</div>
+                </div>
+
+                <div>
+                  <div class="muted-text" style="font-size:0.82rem; font-weight:800; text-transform:uppercase;">Status</div>
+                  <div id="ngoStatus">Active</div>
+                </div>
+
+                <div>
+                  <div class="muted-text" style="font-size:0.82rem; font-weight:800; text-transform:uppercase;">Contact</div>
+                  <div id="ngoContact">Not available</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass section-card">
+              <div class="section-head">
+                <div class="section-title">Helpful Note</div>
+              </div>
+              <p class="muted-text">
+                This is a polished payment-style experience. It looks premium, but your app still uses your own donation API in the background.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorState" class="glass section-card hidden">
+        <h3>Unable to load donation page</h3>
+        <p id="errorMsg" class="muted-text">Something went wrong.</p>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer"></div>
+
+  <div id="paymentModal" class="payment-modal hidden">
+    <div class="payment-modal-card">
+      <div class="payment-modal-icon">💚</div>
+      <h3>Donation request submitted</h3>
+      <p id="paymentModalText">
+        Your contribution has been recorded successfully.
+      </p>
+
+      <div class="payment-modal-actions">
+        <button class="btn-cine" onclick="closePaymentModal()">Done</button>
+        <a href="../public/ngos.html" class="btn-ghost">Back to NGOs</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/main.js"></script>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const ngoId = params.get("ngoId");
+
+    const loadingState = document.getElementById("loadingState");
+    const pageContent = document.getElementById("pageContent");
+    const errorState = document.getElementById("errorState");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const heroCover = document.getElementById("heroCover");
+    const heroTitle = document.getElementById("heroTitle");
+    const heroDesc = document.getElementById("heroDesc");
+    const heroCause = document.getElementById("heroCause");
+    const heroLocation = document.getElementById("heroLocation");
+    const heroVerify = document.getElementById("heroVerify");
+
+    const ngoThumb = document.getElementById("ngoThumb");
+    const ngoName = document.getElementById("ngoName");
+    const ngoAboutMini = document.getElementById("ngoAboutMini");
+    const ngoCause = document.getElementById("ngoCause");
+    const ngoLocation = document.getElementById("ngoLocation");
+    const ngoStatus = document.getElementById("ngoStatus");
+    const ngoContact = document.getElementById("ngoContact");
+
+    const donationForm = document.getElementById("donationForm");
+    const amountInput = document.getElementById("amount");
+    const donorNameInput = document.getElementById("donorName");
+    const donorEmailInput = document.getElementById("donorEmail");
+    const messageInput = document.getElementById("message");
+    const anonymousInput = document.getElementById("anonymous");
+    const agreeInput = document.getElementById("agree");
+    const paymentMethodText = document.getElementById("paymentMethodText");
+    const summaryAmount = document.getElementById("summaryAmount");
+    const summaryTotal = document.getElementById("summaryTotal");
+    const summaryTotalBottom = document.getElementById("summaryTotalBottom");
+    const submitBtn = document.getElementById("submitBtn");
+    const formStatus = document.getElementById("formStatus");
+
+    let currentNGO = null;
+
+    function safe(value, fallback = "") {
+      return value === undefined || value === null || value === "" ? fallback : value;
+    }
+
+    function prettify(text = "") {
+      return String(text).replaceAll("_", " ");
+    }
+
+    function titleFromName(name = "N") {
+      return String(name).trim().charAt(0).toUpperCase() || "N";
+    }
+
+    function formatCause(cause = "general") {
+      const c = safe(cause, "general");
+      return c.charAt(0).toUpperCase() + prettify(c).slice(1);
+    }
+
+    function formatMoney(value) {
+      const num = Number(value || 0);
+      return `₹${Number.isFinite(num) ? num.toLocaleString("en-IN") : 0}`;
+    }
+
+    function getBaseAssetPath() {
+      return window.NGOBRIDGE_API_BASE.replace("/api", "");
+    }
+
+    function absoluteImage(path) {
+      if (!path) return "";
+      if (/^https?:\/\//i.test(path)) return path;
+      if (path.startsWith("/")) return `${getBaseAssetPath()}${path}`;
+      return path;
+    }
+
+    function getNgoImage(ngo) {
+      return absoluteImage(ngo.imageUrl || ngo.image || "");
+    }
+
+    function getSelectedPaymentMethod() {
+      const selected = document.querySelector('input[name="paymentMethod"]:checked');
+      return selected ? selected.value : "upi";
+    }
+
+    function syncPaymentMethodText() {
+      const map = {
+        upi: "UPI",
+        card: "Card",
+        netbanking: "Net Banking"
+      };
+      paymentMethodText.value = map[getSelectedPaymentMethod()] || "UPI";
+    }
+
+    function updateSummary() {
+      const amount = Number(amountInput.value || 0);
+      summaryAmount.textContent = formatMoney(amount);
+      summaryTotal.textContent = formatMoney(amount);
+      summaryTotalBottom.textContent = formatMoney(amount);
+    }
+
+    function showStatus(message, type = "") {
+      formStatus.className = "form-status show";
+      if (type) formStatus.classList.add(type);
+      formStatus.textContent = message;
+    }
+
+    function clearStatus() {
+      formStatus.className = "form-status";
+      formStatus.textContent = "";
+    }
+
+    function showError(message) {
+      loadingState.classList.add("hidden");
+      pageContent.classList.add("hidden");
+      errorState.classList.remove("hidden");
+      errorMsg.textContent = message;
+    }
+
+    function showContent() {
+      loadingState.classList.add("hidden");
+      errorState.classList.add("hidden");
+      pageContent.classList.remove("hidden");
+    }
+
+    function fillStoredUser() {
+      try {
+        const user = JSON.parse(localStorage.getItem("ngobridge_user") || "{}");
+        if (user?.name && !donorNameInput.value) donorNameInput.value = user.name;
+        if (user?.email && !donorEmailInput.value) donorEmailInput.value = user.email;
+      } catch (err) {}
+    }
+
+    function renderFakePaymentUI() {
+      const paymentBody = document.getElementById("fakePaymentBody");
+      const method = getSelectedPaymentMethod();
+
+      if (!paymentBody) return;
+
+      if (method === "upi") {
+        paymentBody.innerHTML = `
+          <div class="pay-ui">
+            <div class="pay-ui-title">UPI Payment</div>
+            <input class="fake-input" type="text" placeholder="Enter UPI ID (example@bank)" />
+          </div>
+        `;
+        return;
+      }
+
+      if (method === "card") {
+        paymentBody.innerHTML = `
+          <div class="pay-ui">
+            <div class="pay-ui-title">Card Details</div>
+            <input class="fake-input" type="text" placeholder="Card Number" />
+            <div style="height:10px;"></div>
+            <div class="fake-row">
+              <input class="fake-input" type="text" placeholder="MM / YY" />
+              <input class="fake-input" type="text" placeholder="CVV" />
+            </div>
+            <div style="height:10px;"></div>
+            <input class="fake-input" type="text" placeholder="Name on card" />
+          </div>
+        `;
+        return;
+      }
+
+      paymentBody.innerHTML = `
+        <div class="pay-ui">
+          <div class="pay-ui-title">Net Banking</div>
+          <select class="fake-input">
+            <option>Select your bank</option>
+            <option>SBI</option>
+            <option>HDFC Bank</option>
+            <option>ICICI Bank</option>
+            <option>Axis Bank</option>
+            <option>Bank of Baroda</option>
+          </select>
+        </div>
+      `;
+    }
+
+    function openPaymentModal(text) {
+      const modal = document.getElementById("paymentModal");
+      const modalText = document.getElementById("paymentModalText");
+      if (modalText) modalText.textContent = text;
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closePaymentModal() {
+      const modal = document.getElementById("paymentModal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    window.closePaymentModal = closePaymentModal;
+
+    function renderNgo(ngo) {
+      currentNGO = ngo;
+
+      const name = safe(ngo.name, "NGO");
+      const about = safe(ngo.about, "Support this organization through NGOBridge.");
+      const cause = formatCause(ngo.cause);
+      const location = [safe(ngo.city, ""), prettify(safe(ngo.state, ""))].filter(Boolean).join(", ") || "Location not available";
+      const verify = ngo.verified ? "Verified" : safe(ngo.verificationStatus, "Active");
+      const contact = safe(ngo.contact, safe(ngo.phone, "Not available"));
+      const image = getNgoImage(ngo);
+
+      heroTitle.textContent = `Donate to ${name}`;
+      heroDesc.textContent = about;
+      heroCause.textContent = `🎯 ${cause}`;
+      heroLocation.textContent = `📍 ${location}`;
+      heroVerify.textContent = `✅ ${verify}`;
+
+      if (image) {
+        heroCover.style.backgroundImage = `
+          linear-gradient(180deg, rgba(2, 6, 23, 0.10), rgba(2, 6, 23, 0.74)),
+          url('${image}')
+        `;
+        ngoThumb.innerHTML = `<img src="${image}" alt="${name}" onerror="this.parentNode.textContent='${titleFromName(name)}'" />`;
+      } else {
+        ngoThumb.textContent = titleFromName(name);
+      }
+
+      ngoName.textContent = name;
+      ngoAboutMini.textContent = about;
+      ngoCause.textContent = cause;
+      ngoLocation.textContent = location;
+      ngoStatus.textContent = verify;
+      ngoContact.textContent = contact;
+    }
+
+    async function loadNGO() {
+      if (!ngoId) {
+        showError("Missing NGO id in URL. Open this page using a Donate button from the NGO list.");
+        return;
+      }
+
+      try {
+        const res = await window.apiFetch(`/ngos/${ngoId}`);
+        const ngo = res?.data;
+
+        if (!ngo) {
+          showError("NGO data not found.");
+          return;
+        }
+
+        renderNgo(ngo);
+        fillStoredUser();
+        syncPaymentMethodText();
+        renderFakePaymentUI();
+        updateSummary();
+        showContent();
+      } catch (err) {
+        console.error("Failed to load NGO:", err);
+        showError(err.message || "Failed to load NGO details.");
+      }
+    }
+
+    async function submitDonation(event) {
+      event.preventDefault();
+      clearStatus();
+
+      const amount = Number(amountInput.value || 0);
+      const paymentMethod = getSelectedPaymentMethod();
+
+      if (!amount || amount < 1) {
+        showStatus("Please enter a valid donation amount.", "error");
+        return;
+      }
+
+      if (!agreeInput.checked) {
+        showStatus("Please confirm the donation checkbox before continuing.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Processing...";
+
+      const payload = {
+        ngoId,
+        amount,
+        donorName: donorNameInput.value.trim(),
+        email: donorEmailInput.value.trim(),
+        message: messageInput.value.trim(),
+        anonymous: anonymousInput.checked,
+        paymentMethod
+      };
+
+      try {
+        const res = await window.apiFetch("/donations", {
+          method: "POST",
+          body: payload
+        });
+
+        showStatus(res?.message || "Donation submitted successfully.", "success");
+        openPaymentModal(`Your donation request for ${safe(currentNGO?.name, "this NGO")} has been recorded successfully.`);
+
+        donationForm.reset();
+        syncPaymentMethodText();
+        renderFakePaymentUI();
+        amountInput.value = "";
+        updateSummary();
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.remove("active");
+        });
+
+        fillStoredUser();
+      } catch (err) {
+        console.error("Donation failed:", err);
+        showStatus(err.message || "Donation failed. Please check your backend donation API.", "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Proceed to Secure Donation";
+      }
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        amountInput.value = btn.dataset.amount || "";
+        updateSummary();
+      });
+    });
+
+    amountInput.addEventListener("input", () => {
+      document.querySelectorAll(".preset-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.amount === amountInput.value.trim());
+      });
+      updateSummary();
+    });
+
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        syncPaymentMethodText();
+        renderFakePaymentUI();
+      });
+    });
+
+    donationForm.addEventListener("submit", submitDonation);
+
+    loadNGO();
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Events | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css"/>
+
+  <style>
+    .card {
+      padding: 16px;
+      border-radius: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:40px 0;">
+  <div class="glass" style="padding:22px;">
+    
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h1 class="h2-cine">My Events</h1>
+        <p class="p-muted">Events created by your NGO</p>
+      </div>
+      <a href="./create-event.html" class="btn-cine">+ Create Event</a>
+    </div>
+
+    <div id="list" style="margin-top:20px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="p-muted" style="display:none; margin-top:20px;">
+      No events created yet.
+    </div>
+
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  requireRole("ngo");
+
+  const listEl = document.getElementById("list");
+  const emptyEl = document.getElementById("empty");
+
+  function render(events) {
+    if (!events.length) {
+      emptyEl.style.display = "block";
+      listEl.innerHTML = "";
+      return;
+    }
+
+    emptyEl.style.display = "none";
+
+    listEl.innerHTML = events.map(e => `
+      <div class="glass card">
+        <strong>${e.title}</strong>
+        <p class="p-muted">${e.city}, ${e.state}</p>
+
+        <div style="margin-top:8px;">
+          <span class="chip">${e.cause}</span>
+          <span class="chip">${e.status}</span>
+        </div>
+
+        <p class="p-muted" style="margin-top:6px;">
+          Date: ${e.date || "-"}
+        </p>
+      </div>
+    `).join("");
+  }
+
+  async function loadMyEvents() {
+    try {
+      const res = await apiFetch("/events/mine");
+
+      if (!res.success) {
+        throw new Error(res.message || "Failed to load events");
+      }
+
+      render(res.data || []);
+
+    } catch (err) {
+      listEl.innerHTML = `<div class="auth-msg show error">${err.message}</div>`;
+    }
+  }
+
+  loadMyEvents();
+</script>
+
+</body>
+</html>

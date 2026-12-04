@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO Login | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/auth.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<main class="auth-wrap">
+  <section class="glass auth-card" data-reveal style="position:relative; overflow:hidden;">
+    <div style="position:absolute; inset:-70px;
+      background: radial-gradient(circle at 20% 25%, rgba(124,58,237,0.18), transparent 58%),
+                  radial-gradient(circle at 80% 25%, rgba(34,211,238,0.14), transparent 60%),
+                  radial-gradient(circle at 50% 95%, rgba(251,113,133,0.10), transparent 62%);
+      filter: blur(12px); opacity:0.9;"></div>
+
+    <div style="position:relative;">
+      <h2 class="auth-title">NGO Portal</h2>
+      <p class="auth-subtitle">Sign in to manage your profile, events, volunteers & donations.</p>
+
+      <div class="auth-tabs">
+        <a class="auth-tab active" href="./ngo-login.html">Sign In</a>
+        <a class="auth-tab" href="./ngo-register.html">Register</a>
+      </div>
+
+      <div class="glass" style="padding:12px 14px; margin-bottom:14px; border-radius:16px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span style="font-weight:900;">🏢 Verified Presence</span>
+          <span class="p-muted">Build trust through transparency & updates.</span>
+        </div>
+      </div>
+
+      <form id="ngoLoginForm" novalidate>
+        <div class="form-group">
+          <label for="email">NGO Email</label>
+          <input id="email" type="email" placeholder="ngo@example.org" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+
+        <div class="auth-row">
+          <label style="display:flex;gap:8px;align-items:center;margin:0;">
+            <input id="rememberMe" type="checkbox" style="width:auto;" />
+            Remember me
+          </label>
+          <a href="#" id="forgotLink">Forgot password?</a>
+        </div>
+
+        <button class="btn-cine" type="submit" style="width:100%; justify-content:center;">
+          Enter NGO Dashboard →
+        </button>
+
+        <div id="msg" class="auth-msg"></div>
+
+        <div class="auth-footer">
+          New NGO?
+          <a href="./ngo-register.html" style="text-decoration:none;color:rgba(6,182,212,0.95);font-weight:900;">
+            Register Your Organization
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js" defer></script>
+
+<script>
+  function showMsg(type, text) {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = "auth-msg";
+    el.textContent = "";
+  }
+
+  document.getElementById("forgotLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    alert("Forgot Password will be implemented later.");
+  });
+
+  document.getElementById("ngoLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearMsg();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      showMsg("error", "Please enter email and password.");
+      return;
+    }
+
+    try {
+      if (!window.AuthClient?.loginUser) {
+        throw new Error("Auth system not loaded correctly");
+      }
+
+      await window.AuthClient.loginUser("ngo", email, password);
+
+      showMsg("success", "Login successful! Redirecting...");
+
+      setTimeout(() => {
+        window.location.href = "../ngo/dashboard.html";
+      }, 650);
+    } catch (err) {
+      console.error("NGO login failed:", err);
+      showMsg("error", err.message || "Login failed.");
+    }
+  });
+</script>
+
+</body>
+</html>

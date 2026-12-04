@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | NGOBridge</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 1000px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .panel-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Admin Dashboard</h1>
+        <p class="p-muted" style="margin-top:6px;">Verification, moderation, governance, and donation oversight.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./verify-ngos.html">Verify NGOs</a>
+        <button class="btn-cine" id="btnLogout">Logout →</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="auth-msg" style="margin-top:14px;"></div>
+
+    <div class="kpi-grid">
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Pending NGOs</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kpiPending">0</div>
+        <p class="p-muted" style="margin-top:4px;">Need verification</p>
+      </div>
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Active Events</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kpiEvents">0</div>
+        <p class="p-muted" style="margin-top:4px;">Platform wide</p>
+      </div>
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Users</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kpiUsers">0</div>
+        <p class="p-muted" style="margin-top:4px;">All roles</p>
+      </div>
+      
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Total Donations</strong>
+        <div style="font-size:1.4rem;font-weight:900;margin-top:6px;" id="kpiDonations">₹0</div>
+        <p class="p-muted" style="margin-top:4px;" id="kpiDonationCount">0 donations</p>
+      </div>
+    </div>
+
+    <div class="panel-grid">
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+          <strong>Verification Queue</strong>
+          <a class="btn-ghost" href="./verify-ngos.html" style="padding:8px 12px;">Open Queue</a>
+        </div>
+        <div id="queue" style="margin-top:12px;display:grid;gap:10px;"></div>
+        <div id="queueEmpty" class="p-muted" style="display:none;margin-top:12px;">No pending NGOs right now.</div>
+      </div>
+
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Admin Actions</strong>
+        <div style="display:grid;gap:10px;margin-top:12px;">
+          <a class="btn-cine" href="./verify-ngos.html" style="justify-content:center;">Verify NGOs →</a>
+          <a class="btn-ghost" href="./manage-events.html" style="justify-content:center;">Manage Events</a>
+          <a class="btn-ghost" href="./reports.html" style="justify-content:center;">Reports</a>
+        </div>
+
+        <div class="glass" style="margin-top:14px;padding:12px;border-radius:16px;">
+          <strong>System Health</strong>
+          <p class="p-muted" style="margin-top:6px;">API: Online • DB: MongoDB • Access: Protected</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Top NGOs by Donations</strong>
+        <div id="topNgos" style="margin-top:12px;display:grid;gap:10px;"></div>
+        <div id="topNgosEmpty" class="p-muted" style="display:none;margin-top:12px;">No donation data yet.</div>
+      </div>
+
+      <div class="glass" data-reveal style="padding:16px;border-radius:18px;">
+        <strong>Recent Donations</strong>
+        <div id="recentDonations" style="margin-top:12px;display:grid;gap:10px;"></div>
+        <div id="recentDonationsEmpty" class="p-muted" style="display:none;margin-top:12px;">No recent donations.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  requireRole("admin");
+
+  function setError(text = "") {
+    const el = document.getElementById("errorBox");
+    if (!el) return;
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function queueRow(i) {
+    const submitted = i.submittedAt ? new Date(i.submittedAt).toDateString() : "—";
+    return `
+      <div class="glass card-hover" style="padding:12px;border-radius:16px;">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div>
+            <strong>${i.name || "NGO"}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">${i.city || "—"} • ${submitted}</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="pill">PENDING</span>
+            <a class="btn-cine" href="./verify-ngos.html" style="padding:8px 12px;">Review →</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function topNgoRow(i) {
+    return `
+      <div class="glass" style="padding:12px;border-radius:16px;">
+        <strong>${i.ngoName || "NGO"}</strong>
+        <p class="p-muted" style="margin-top:6px;">₹${Number(i.totalAmount || 0).toLocaleString("en-IN")} • ${Number(i.donationCount || 0)} donation(s)</p>
+      </div>
+    `;
+  }
+
+  function recentDonationRow(i) {
+    const dateText = i.createdAt ? new Date(i.createdAt).toDateString() : "—";
+    return `
+      <div class="glass" style="padding:12px;border-radius:16px;">
+        <strong>${i.donorName || "Donor"}</strong>
+        <p class="p-muted" style="margin-top:6px;">₹${Number(i.amount || 0).toLocaleString("en-IN")} to ${i.ngoName || "NGO"} • ${dateText}</p>
+      </div>
+    `;
+  }
+
+  async function loadDashboard() {
+    try {
+      setError("");
+
+      const [summaryRes, donationRes, pendingRes] = await Promise.all([
+        window.apiFetch("/admin/reports/summary", { method: "GET" }),
+        window.apiFetch("/admin/donations/summary", { method: "GET" }),
+        window.apiFetch("/admin/ngos/pending", { method: "GET" })
+      ]);
+
+      const summary = summaryRes?.data || {};
+      const donations = donationRes?.data || {};
+      const pending = Array.isArray(pendingRes?.data) ? pendingRes.data : [];
+
+      document.getElementById("kpiPending").textContent = Number(summary.pendingNGOs || 0);
+      document.getElementById("kpiEvents").textContent = Number(summary.activeEvents || 0);
+      document.getElementById("kpiUsers").textContent = Number(summary.users || 0);
+      document.getElementById("kpiDonations").textContent = `₹${Number(summary.totalDonations || 0).toLocaleString("en-IN")}`;
+      document.getElementById("kpiDonationCount").textContent = `${Number(summary.donationCount || 0)} donations`;
+
+      const queue = document.getElementById("queue");
+      const queueEmpty = document.getElementById("queueEmpty");
+      if (!pending.length) {
+        queue.innerHTML = "";
+        queueEmpty.style.display = "block";
+      } else {
+        queueEmpty.style.display = "none";
+        queue.innerHTML = pending.slice(0, 5).map(queueRow).join("");
+      }
+
+      const topNgos = Array.isArray(donations.topNgos) ? donations.topNgos : [];
+      const topNgosNode = document.getElementById("topNgos");
+      const topNgosEmpty = document.getElementById("topNgosEmpty");
+      if (!topNgos.length) {
+        topNgosNode.innerHTML = "";
+        topNgosEmpty.style.display = "block";
+      } else {
+        topNgosEmpty.style.display = "none";
+        topNgosNode.innerHTML = topNgos.map(topNgoRow).join("");
+      }
+
+      const recent = Array.isArray(donations.recent) ? donations.recent : [];
+      const recentNode = document.getElementById("recentDonations");
+      const recentEmpty = document.getElementById("recentDonationsEmpty");
+      if (!recent.length) {
+        recentNode.innerHTML = "";
+        recentEmpty.style.display = "block";
+      } else {
+        recentEmpty.style.display = "none";
+        recentNode.innerHTML = recent.map(recentDonationRow).join("");
+      }
+    } catch (err) {
+      console.error("Admin dashboard load failed:", err);
+      setError(err.message || "Failed to load admin dashboard.");
+    }
+  }
+
+  document.getElementById("btnLogout").addEventListener("click", async () => {
+    try {
+      await logout();
+    } catch (e) {
+      window.location.href = "../public/index.html";
+    }
+  });
+
+  loadDashboard();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donor Login | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/auth.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<main class="auth-wrap">
+  <section class="glass auth-card" data-reveal>
+    <h2 class="auth-title">Welcome Back, Donor!</h2>
+    <p class="auth-subtitle">Sign in to support causes and track your impact.</p>
+
+    <div class="auth-tabs">
+      <a class="auth-tab active" href="./donor-login.html">Sign In</a>
+      <a class="auth-tab" href="./donor-register.html">Register</a>
+    </div>
+
+    <div class="glass" style="padding:12px 14px; margin-bottom:14px; border-radius:16px;">
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <span style="font-weight:900;">💚 Transparent Giving</span>
+        <span class="p-muted">Track donations, receipts, and community outcomes.</span>
+      </div>
+    </div>
+
+    <form id="donorLoginForm" novalidate>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input id="email" type="email" placeholder="you@example.com" autocomplete="email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+
+      <div class="auth-row">
+        <label style="display:flex;gap:8px;align-items:center;margin:0;">
+          <input id="rememberMe" type="checkbox" style="width:auto;" />
+          Remember me
+        </label>
+        <a href="#" id="forgotLink">Forgot password?</a>
+      </div>
+
+      <button class="btn-cine" type="submit" style="width:100%; justify-content:center;">
+        Sign In →
+      </button>
+
+      <div id="msg" class="auth-msg"></div>
+
+      <div class="auth-footer">
+        New donor?
+        <a href="./donor-register.html" style="text-decoration:none;color:rgba(6,182,212,0.95);font-weight:900;">
+          Create Account
+        </a>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js" defer></script>
+
+<script>
+  function showMsg(type, text) {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = "auth-msg";
+    el.textContent = "";
+  }
+
+  document.getElementById("forgotLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    alert("Forgot Password will be implemented later.");
+  });
+
+  document.getElementById("donorLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearMsg();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      showMsg("error", "Please enter email and password.");
+      return;
+    }
+
+    try {
+      await window.AuthClient.loginUser("donor", email, password);
+      showMsg("success", "Login successful! Redirecting...");
+
+      setTimeout(() => {
+        window.location.href = "../donor/dashboard.html";
+      }, 600);
+
+    } catch (err) {
+      showMsg("error", err.message || "Login failed.");
+    }
+  });
+</script>
+
+</body>
+</html>

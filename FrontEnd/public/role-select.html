@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose Your Role | NGOBridge</title>
+  <link rel="stylesheet" href="../assets/css/style.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:55px 0;">
+  <div data-reveal style="text-align:center; margin-bottom:18px;">
+    <h2 class="h2-cine">Choose Your Role</h2>
+    <p class="p-muted" style="margin-top:8px;">Join the community and start making a difference.</p>
+  </div>
+
+  <div class="role-grid">
+    <div class="glass card-hover role-card" data-reveal>
+      <div class="role-icon">🏢</div>
+      <h3>NGO</h3>
+      <p class="p-muted">Register organization, manage events, connect with donors & volunteers.</p>
+      <div class="role-actions">
+        <a class="btn-cine" href="../auth/ngo-login.html">Login →</a>
+        <a class="btn-ghost" href="../auth/ngo-register.html">Register</a>
+      </div>
+    </div>
+
+    <div class="glass card-hover role-card" data-reveal>
+      <div class="role-icon">🙋</div>
+      <h3>Volunteer</h3>
+      <p class="p-muted">Discover opportunities, join events, and contribute your skills.</p>
+      <div class="role-actions">
+        <a class="btn-cine" href="../auth/volunteer-login.html">Login →</a>
+        <a class="btn-ghost" href="../auth/volunteer-register.html">Register</a>
+      </div>
+    </div>
+
+    <div class="glass card-hover role-card" data-reveal>
+      <div class="role-icon">💚</div>
+      <h3>Donor</h3>
+      <p class="p-muted">Support verified NGOs, donate securely, and track impact.</p>
+      <div class="role-actions">
+        <a class="btn-cine" href="../auth/donor-login.html">Login →</a>
+        <a class="btn-ghost" href="../auth/donor-register.html">Register</a>
+      </div>
+    </div>
+
+    <div class="glass card-hover role-card" data-reveal>
+      <div class="role-icon">🛡️</div>
+      <h3>Admin</h3>
+      <p class="p-muted">Verify NGOs, manage users, oversee events and generate reports.</p>
+      <div class="role-actions">
+        <a class="btn-cine" href="../auth/admin-login.html">Login →</a>
+        <a class="btn-ghost" href="../auth/admin-register.html">Register</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/main.js" defer></script>
+
+<style>
+  .role-grid{
+    display:grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .role-card{ padding: 18px; min-height: 260px; display:flex; flex-direction:column; }
+  .role-card h3{ margin-top:10px; }
+  .role-actions{ margin-top:auto; display:flex; gap:10px; flex-wrap:wrap; }
+
+  .role-icon{
+    width: 54px; height:54px;
+    border-radius: 18px;
+    display:grid; place-items:center;
+    font-size: 1.6rem;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(34,211,238,0.12));
+  }
+
+  @media (max-width: 992px){ .role-grid{ grid-template-columns: repeat(2, 1fr);} }
+  @media (max-width: 540px){ .role-grid{ grid-template-columns: 1fr;} }
+</style>
+
+</body>
+</html>

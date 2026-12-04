@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+
+    @media (max-width: 980px) {
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #grid {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .chip {
+      display: inline-flex;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: white;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .input-cine {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.96rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .input-cine:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .filter-select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 0.96rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:40px 0;">
+  <div class="glass" style="padding:22px;">
+    <h1 class="h2-cine">Upcoming Events</h1>
+    <p class="p-muted">Find events near you</p>
+
+    <div class="glass" style="margin-top:16px; padding:14px;">
+      <div class="filters-grid">
+        <input id="q" class="input-cine" placeholder="Search events..." />
+
+        <select id="cause" class="filter-select">
+          <option value="">All Causes</option>
+          <option value="child_welfare">Child Welfare</option>
+          <option value="education">Education</option>
+          <option value="healthcare">Healthcare</option>
+          <option value="animal_welfare">Animal Welfare</option>
+          <option value="environment">Environment</option>
+          <option value="disaster_relief">Disaster Relief</option>
+        </select>
+
+        <select id="state" class="filter-select">
+          <option value="">All States</option>
+          <option value="maharashtra">Maharashtra</option>
+          <option value="kerala">Kerala</option>
+          <option value="tamil_nadu">Tamil Nadu</option>
+          <option value="delhi">Delhi</option>
+          <option value="karnataka">Karnataka</option>
+        </select>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <button id="btnSearch" class="btn-cine">Search →</button>
+        <button id="btnReset" class="btn-ghost">Reset</button>
+        <span class="p-muted" id="count" style="margin-left:auto;">0 events</span>
+      </div>
+    </div>
+
+    <div id="grid" style="margin-top:16px; display:grid; grid-template-columns: repeat(3,1fr); gap:12px;"></div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  const elGrid = document.getElementById("grid");
+  function formatDate(dateString) {
+  if (!dateString) return "-";
+
+  const date = new Date(dateString);
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+}
+  const elCount = document.getElementById("count");
+  const qInput = document.getElementById("q");
+  const causeInput = document.getElementById("cause");
+  const stateInput = document.getElementById("state");
+  const btnSearch = document.getElementById("btnSearch");
+  const btnReset = document.getElementById("btnReset");
+
+  function chip(text) {
+    return `<span class="chip">${text}</span>`;
+  }
+
+  function getSmartImage(e) {
+    const title = (e.title || "").toLowerCase();
+    const cause = (e.cause || "").toLowerCase();
+
+    if (title.includes("beach")) return "../assets/images/events/beach cleanup.jpg";
+    if (title.includes("tree")) return "../assets/images/events/tree plantation.jpg";
+    if (title.includes("blood")) return "../assets/images/events/blood donation.jpg";
+    if (title.includes("animal")) return "../assets/images/events/animal rescue.jpg";
+    if (title.includes("clean")) return "../assets/images/events/general cleaning drive.jpg";
+
+    if (cause === "environment") return "../assets/images/events/environment (generic).jpg";
+    if (cause === "education") return "../assets/images/events/education.jpg";
+    if (cause === "healthcare") return "../assets/images/events/healthcare.jpg";
+    if (cause === "animal_welfare") return "../assets/images/events/animal welfare.jpg";
+
+    return "../assets/images/events/default fallback.jpg";
+  }
+
+  function imageForEvent(e) {
+    if (e.imageUrl && e.imageUrl.trim()) {
+      return e.imageUrl;
+    }
+    return getSmartImage(e);
+  }
+
+  function eventCard(e) {
+    const img = imageForEvent(e);
+    const causeText = (e.cause || "").replaceAll("_", " ");
+    const placeText = [e.city, e.state].filter(Boolean).join(", ");
+    const slotsText = `Slots ${e.slots ?? 0}`;
+    const registerLink = `./eventregister.html?id=${encodeURIComponent(e._id || e.id || "")}`;
+    const donateLink = e.ngoId
+      ? `../donor/donate.html?ngoId=${encodeURIComponent(e.ngoId)}`
+      : "../public/ngos.html";
+
+    return `
+      <div class="glass card-hover" style="padding:16px;">
+        <div style="height:160px; border-radius:14px; overflow:hidden;">
+          <img
+            src="${img}"
+            style="width:100%; height:100%; object-fit:cover;"
+            onerror="this.onerror=null; this.src='../assets/images/events/default fallback.jpg';"
+          >
+        </div>
+
+        <strong>${e.title || "Untitled Event"}</strong>
+        <p class="p-muted">${e.ngoName || "NGO"}</p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${causeText ? chip(causeText) : ""}
+          ${placeText ? chip(placeText) : ""}
+          ${chip(slotsText)}
+        </div>
+
+        <p class="p-muted">Date: ${formatDate(e.date)}</p>
+
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <a class="btn-cine" href="${registerLink}">
+            Register →
+          </a>
+
+          <a class="btn-ghost" href="${donateLink}">
+            Donate →
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadEvents() {
+    const q = qInput.value.trim();
+    const cause = causeInput.value.trim();
+    const state = stateInput.value.trim();
+
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (cause) params.set("cause", cause);
+    if (state) params.set("state", state);
+    params.set("status", "open");
+
+    const res = await window.apiFetch(`/events?${params.toString()}`, {
+      method: "GET"
+    });
+
+    if (!res?.success) throw new Error(res?.message || "Failed to fetch events");
+    return res.data || [];
+  }
+
+  async function render() {
+    try {
+      elGrid.innerHTML = `<div class="p-muted">Loading events...</div>`;
+      const list = await loadEvents();
+      elGrid.innerHTML = list.map((e) => eventCard(e)).join("");
+      elCount.textContent = list.length + " events";
+    } catch (e) {
+      elGrid.innerHTML = `<div class="auth-msg show error">${e.message || "Failed to load events"}</div>`;
+      elCount.textContent = "0 events";
+    }
+  }
+
+  btnSearch.addEventListener("click", render);
+  btnReset.addEventListener("click", () => {
+    qInput.value = "";
+    causeInput.value = "";
+    stateInput.value = "";
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>

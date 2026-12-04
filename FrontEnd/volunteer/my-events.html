@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volunteer | My Events</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">My Events</h1>
+        <p class="p-muted" style="margin-top:6px;">Your registrations, confirmations and schedules.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="../public/events.html">Explore Events</a>
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+      </div>
+    </div>
+
+    <div id="errorBox" class="auth-msg" style="margin-top:14px;"></div>
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px; border-radius:16px;">
+      <strong>No registrations yet</strong>
+      <p class="p-muted" style="margin-top:6px;">Explore events and register to see them here.</p>
+      <a class="btn-cine" href="../public/events.html" style="margin-top:10px;">Explore Events →</a>
+    </div>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  function setError(text = "") {
+    const el = document.getElementById("errorBox");
+    if (!el) return;
+
+    if (!text) {
+      el.className = "auth-msg";
+      el.textContent = "";
+      return;
+    }
+
+    el.className = "auth-msg show error";
+    el.textContent = text;
+  }
+
+  function pill(text) {
+    return `<span class="pill">${text}</span>`;
+  }
+
+  function niceDate(value) {
+    const dt = value ? new Date(value) : null;
+    if (!dt || Number.isNaN(dt.getTime())) return "Unknown";
+    return dt.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function normalizeStatus(value) {
+    const raw = String(value || "pending").toLowerCase();
+    if (raw === "approved") return "✅ Approved";
+    if (raw === "rejected") return "❌ Rejected";
+    return "⏳ Pending";
+  }
+
+  function getEvent(item) {
+    if (item.event && typeof item.event === "object") return item.event;
+    if (item.eventId && typeof item.eventId === "object") return item.eventId;
+    return {};
+  }
+
+  function getNgoName(item, event) {
+    if (item.ngo && typeof item.ngo === "object" && item.ngo.name) {
+      return item.ngo.name;
+    }
+    if (event.ngoName) return event.ngoName;
+    return "NGO";
+  }
+
+  function row(item) {
+    const event = getEvent(item);
+    const title = event.title || "Untitled Event";
+    const ngoName = getNgoName(item, event);
+    const location = [event.city, event.state].filter(Boolean).join(", ") || event.location || "Unknown";
+    const dateText = niceDate(event.date);
+    const statusText = normalizeStatus(item.status);
+
+    return `
+      <div class="glass card-hover" style="padding:16px;border-radius:18px;" data-reveal>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${title}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">
+              ${ngoName} • 📍 ${location}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            ${pill("🗓️ " + dateText)}
+            ${pill(statusText)}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    const el = document.getElementById("list");
+    const empty = document.getElementById("empty");
+
+    if (!list.length) {
+      empty.style.display = "block";
+      el.innerHTML = "";
+      return;
+    }
+
+    empty.style.display = "none";
+    el.innerHTML = list.map(row).join("");
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  async function loadMyEvents() {
+    try {
+      setError("");
+
+      if (!window.AuthClient?.getToken || !window.AuthClient.getToken()) {
+        setError("Please log in as a volunteer first.");
+        render([]);
+        return;
+      }
+
+      const res = await window.apiFetch("/applications/me", {
+        method: "GET"
+      });
+
+      const rows = Array.isArray(res?.data) ? res.data : [];
+      render(rows);
+    } catch (err) {
+      console.error("Failed to load my events:", err);
+      setError(err.message || "Failed to load your registered events.");
+      render([]);
+    }
+  }
+
+  loadMyEvents();
+</script>
+
+</body>
+</html>

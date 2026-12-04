@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NGO | Donations</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+
+  <style>
+    .input-cine {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      outline: none;
+      border: 1px solid rgba(2, 6, 23, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      color: rgba(2, 6, 23, 0.92);
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .input-cine:focus {
+      border-color: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(2, 6, 23, 0.12);
+      background: rgba(255, 255, 255, 0.7);
+      font-size: 0.84rem;
+      color: rgba(2, 6, 23, 0.84);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<section class="container" style="padding:34px 0 10px;">
+  <div class="glass" style="padding:22px;">
+    <div data-reveal style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+      <div>
+        <h1 class="h2-cine" style="font-size: clamp(1.7rem, 2.6vw, 2.4rem);">Donations</h1>
+        <p class="p-muted" style="margin-top:6px;">Track contributions and transparency signals.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn-ghost" href="./dashboard.html">Dashboard</a>
+        <a class="btn-ghost" href="./profile.html">Profile</a>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px;">
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Total Received</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kTotal">₹0</div>
+        <p class="p-muted" style="margin-top:4px;">Lifetime</p>
+      </div>
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>This Month</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kMonth">₹0</div>
+        <p class="p-muted" style="margin-top:4px;">30 days</p>
+      </div>
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Donors</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kDonors">0</div>
+        <p class="p-muted" style="margin-top:4px;">Unique</p>
+      </div>
+      <div class="glass card-hover" data-reveal style="padding:14px;border-radius:18px;">
+        <strong>Receipts</strong>
+        <div style="font-size:1.7rem;font-weight:900;margin-top:6px;" id="kReceipts">0</div>
+        <p class="p-muted" style="margin-top:4px;">Generated</p>
+      </div>
+    </div>
+
+    <div class="glass" data-reveal style="margin-top:14px; padding:14px; border-radius:16px;">
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input id="q" class="input-cine" placeholder="Search donor name..." style="flex:1;" />
+        <button id="btnSearch" class="btn-cine" type="button">Search →</button>
+        <button id="btnReset" class="btn-ghost" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div id="list" style="margin-top:16px; display:grid; gap:12px;"></div>
+
+    <div id="empty" class="glass" style="display:none; margin-top:14px; padding:16px; border-radius:16px;">
+      <strong>No donations received yet</strong>
+      <p class="p-muted" style="margin-top:6px;">Once donors contribute, they will appear here.</p>
+    </div>
+
+    <style>
+      @media (max-width: 1000px){
+        section .glass > div:nth-child(2){ grid-template-columns: repeat(2,1fr); }
+      }
+      @media (max-width: 520px){
+        section .glass > div:nth-child(2){ grid-template-columns: 1fr; }
+      }
+    </style>
+  </div>
+</section>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth.js"></script>
+<script src="../assets/js/main.js"></script>
+
+<script>
+  let donationList = [];
+
+  function donorLabel(d) {
+    if (d.anonymous) return "Anonymous";
+    if (d.donorName) return d.donorName;
+    if (d.donorId && typeof d.donorId === "object") {
+      return d.donorId.name || d.donorId.email || "Unknown donor";
+    }
+    return "Unknown donor";
+  }
+
+  function receiptRef(d) {
+    const id = d._id || d.id || "DON";
+    return `TXN-${String(id).slice(-6).toUpperCase()}`;
+  }
+
+  function niceDate(value) {
+    const dt = value ? new Date(value) : null;
+    if (!dt || Number.isNaN(dt.getTime())) return "Unknown date";
+    return dt.toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  function row(d) {
+    const donor = donorLabel(d);
+    const amount = Number(d.amount || 0);
+    const dateText = niceDate(d.date || d.createdAt);
+    const ref = receiptRef(d);
+
+    return `
+      <div class="glass card-hover" style="padding:16px;border-radius:18px;" data-reveal>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:1.05rem;">${donor}</strong>
+            <p class="p-muted" style="margin-top:6px;font-size:0.92rem;">🗓️ ${dateText} • Ref: ${ref}</p>
+            ${d.note ? `<p class="p-muted" style="margin-top:8px;">Message: ${d.note}</p>` : ""}
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:900;">₹${amount.toLocaleString("en-IN")}</div>
+            <div style="margin-top:6px;"><span class="status-pill">✅ ${d.status || "success"}</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function render(list) {
+    const empty = document.getElementById("empty");
+    const node = document.getElementById("list");
+
+    if (!list.length) {
+      empty.style.display = "block";
+      node.innerHTML = "";
+      return;
+    }
+
+    empty.style.display = "none";
+    node.innerHTML = list.map(row).join("");
+    setTimeout(() => window.dispatchEvent(new Event("scroll")), 50);
+  }
+
+  function updateKpis(list) {
+    const total = list.reduce((sum, d) => sum + Number(d.amount || 0), 0);
+
+    const now = new Date();
+    const last30 = new Date();
+    last30.setDate(now.getDate() - 30);
+
+    const monthTotal = list.reduce((sum, d) => {
+      const dt = new Date(d.date || d.createdAt);
+      if (!Number.isNaN(dt.getTime()) && dt >= last30) {
+        return sum + Number(d.amount || 0);
+      }
+      return sum;
+    }, 0);
+
+    const donorSet = new Set(
+      list.map((d) => {
+        if (d.anonymous) return `anon-${d._id || Math.random()}`;
+        if (d.donorId && typeof d.donorId === "object") {
+          return String(d.donorId._id || d.donorId.email || donorLabel(d));
+        }
+        return donorLabel(d);
+      })
+    );
+
+    document.getElementById("kTotal").textContent = `₹${total.toLocaleString("en-IN")}`;
+    document.getElementById("kMonth").textContent = `₹${monthTotal.toLocaleString("en-IN")}`;
+    document.getElementById("kDonors").textContent = donorSet.size;
+    document.getElementById("kReceipts").textContent = list.length;
+  }
+
+  function applySearch() {
+    const q = document.getElementById("q").value.trim().toLowerCase();
+
+    if (!q) {
+      render(donationList);
+      updateKpis(donationList);
+      return;
+    }
+
+    const filtered = donationList.filter((d) =>
+      donorLabel(d).toLowerCase().includes(q)
+    );
+
+    render(filtered);
+    updateKpis(filtered);
+  }
+
+  async function loadDonations() {
+    try {
+      const res = await apiRequest("/donations/ngo", "GET");
+      donationList = Array.isArray(res?.data) ? res.data : [];
+      render(donationList);
+      updateKpis(donationList);
+    } catch (err) {
+      console.error("Failed to load NGO donations:", err);
+      donationList = [];
+      render([]);
+      updateKpis([]);
+    }
+  }
+
+  document.getElementById("btnSearch").addEventListener("click", applySearch);
+  document.getElementById("btnReset").addEventListener("click", () => {
+    document.getElementById("q").value = "";
+    render(donationList);
+    updateKpis(donationList);
+  });
+
+  loadDonations();
+</script>
+
+</body>
+</html>

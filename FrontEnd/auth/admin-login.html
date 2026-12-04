@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | NGOBridge</title>
+
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <link rel="stylesheet" href="../assets/css/auth.css" />
+</head>
+<body>
+
+<div id="navbar"></div>
+
+<main class="auth-wrap">
+  <section class="glass auth-card" data-reveal style="position:relative; overflow:hidden;">
+    <div style="position:absolute; inset:-70px;
+      background: radial-gradient(circle at 25% 20%, rgba(6,182,212,0.18), transparent 55%),
+                  radial-gradient(circle at 75% 30%, rgba(124,58,237,0.16), transparent 60%),
+                  radial-gradient(circle at 50% 90%, rgba(2,6,23,0.06), transparent 60%);
+      filter: blur(12px); opacity:0.9;"></div>
+
+    <div style="position:relative;">
+      <h2 class="auth-title">Admin Access</h2>
+      <p class="auth-subtitle">Secure sign-in for platform governance & verification.</p>
+
+      <div class="auth-tabs">
+        <a class="auth-tab active" href="./admin-login.html">Sign In</a>
+        <a class="auth-tab" href="./admin-register.html">Register</a>
+      </div>
+
+      <div class="glass" style="padding:12px 14px; margin-bottom:14px; border-radius:16px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span style="font-weight:900;">🛡️ Protected Area</span>
+          <span class="p-muted">Only authorized personnel can access admin features.</span>
+        </div>
+      </div>
+
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label for="email">Admin Email</label>
+          <input id="email" type="email" placeholder="admin@ngobridge.com" autocomplete="email" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+
+        <div class="auth-row">
+          <label style="display:flex;gap:8px;align-items:center;margin:0;">
+            <input id="rememberMe" type="checkbox" style="width:auto;" />
+            Remember me
+          </label>
+          <a href="#" id="forgotLink">Forgot password?</a>
+        </div>
+
+        <button class="btn-cine" type="submit" style="width:100%; justify-content:center;">
+          Access Dashboard →
+        </button>
+
+        <div id="msg" class="auth-msg"></div>
+
+        <div class="auth-footer">
+          Need access?
+          <a href="./admin-register.html" style="text-decoration:none;color:rgba(6,182,212,0.95);font-weight:900;">
+            Request Admin Account
+          </a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="footer"></div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/auth-client.js"></script>
+<script src="../assets/js/main.js" defer></script>
+
+<script>
+  function showMsg(type, text) {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = `auth-msg show ${type}`;
+    el.textContent = text;
+  }
+
+  function clearMsg() {
+    const el = document.getElementById("msg");
+    if (!el) return;
+    el.className = "auth-msg";
+    el.textContent = "";
+  }
+
+  document.getElementById("forgotLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    alert("Forgot Password will be implemented later.");
+  });
+
+  document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearMsg();
+
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+      showMsg("error", "Please enter email and password.");
+      return;
+    }
+
+    try {
+      const user = await window.AuthClient.loginUser("admin", email, password);
+
+      // 🔐 CRITICAL FIX: Ensure role is admin
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+
+      if (storedUser.role !== "admin") {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        throw new Error("Access denied: Not an admin account");
+      }
+
+      showMsg("success", "Login successful! Redirecting...");
+
+      setTimeout(() => {
+        window.location.href = "../admin/dashboard.html";
+      }, 600);
+
+    } catch (err) {
+      showMsg("error", err.message || "Login failed.");
+    }
+  });
+</script>
+
+</body>
+</html>
